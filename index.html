@@ -149,6 +149,16 @@ background:var(--teal-soft);color:var(--teal);vertical-align:2px;margin-left:6px
 .how{margin-top:16px;padding:18px}
 .how h3{margin:0 0 10px;font-size:18px;font-weight:900}
 .how ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px;font-size:15px}
+.how .import-action{margin-top:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.import-btn{
+min-height:52px;padding:12px 22px;border-radius:13px;font-family:inherit;
+background:var(--teal);color:var(--teal-ink);font-size:16.5px;font-weight:900;text-decoration:none;
+display:inline-flex;align-items:center;justify-content:center;gap:9px;
+}
+.import-btn:hover{background:var(--focus)}
+.import-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.import-btn svg{flex:none}
+.how .import-note{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 280px}
 .how .warn{
 margin-top:13px;padding:12px 14px;border-radius:12px;background:var(--amber-soft);
 color:var(--amber-ink);font-size:14.5px;
@@ -199,6 +209,7 @@ footer{margin-top:18px;color:var(--muted);font-size:12.5px;text-align:center}
 @media (max-width:560px){
 .wrap{padding:14px 10px 34px}
 .search-card,.person-bar,.cal-card,.detail,.how,.report{padding:13px}
+.import-btn{width:100%}
 .report-grid{grid-template-columns:1fr}
 #report-toggle{margin-left:0;width:100%;justify-content:center}
 #report-send{width:100%;justify-content:center}
@@ -277,7 +288,14 @@ placeholder="例如：劉家倫 或 645213" aria-describedby="results-meta">
 <li>Android 手機請用瀏覽器開啟<strong>電腦版（桌面版）</strong> Google 行事曆：右上角齒輪 →「設定」→ 左邊「匯入與匯出」。</li>
 <li>選擇下載的 ICS 檔，匯入到一個空的日曆（建議新建「工作班」日曆），再按「匯入」。</li>
 </ol>
-<div class="warn"><strong>提醒 Android 手機一定要用電腦版匯入。</strong>用手機直接開啟 ICS 匯入，每個事件的提醒會被丟掉；電腦版網頁匯入提醒才會正常。另外因為無 iPhone 手機，iPhone 需另外再測試。</div>
+<div class="warn"><strong>提醒 Android 手機一定要用電腦版匯入。</strong>用手機直接開啟 ICS 匯入，每個事件的提醒會被丟掉；電腦版網頁匯入提醒才會正常。</div>
+<div class="import-action">
+<a class="import-btn" id="import-btn" href="https://calendar.google.com/calendar/r/settings/export?pli=1" target="_blank" rel="noopener">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H11"/></svg>
+開啟 Google 行事曆匯入頁
+</a>
+<p class="import-note">Android 手機點選後若無法開啟網頁，請改長按按鈕後，選擇在新分頁開啟<br>若網頁顯示手機版畫面，請在瀏覽器裡選擇顯示電腦版畫面即可</p>
+</div>
 </section>
 
 <section class="card report" aria-label="錯誤回報">
