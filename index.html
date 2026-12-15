@@ -90,6 +90,8 @@ display:inline-flex;align-items:center;gap:9px;
 #download[aria-disabled="true"]{background:var(--rest);color:var(--rest-ink);cursor:not-allowed;pointer-events:none}
 #download svg{flex:none}
 .dl-note{flex-basis:100%;font-size:13px;color:var(--muted);margin:0}
+.dl-note:empty{display:none}
+.person-bar[hidden],.main[hidden]{display:none}
 .main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 .cal-card{padding:16px}
 .cal-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -242,7 +244,7 @@ body{background:#fff}
 <div class="search-box">
 <label for="q">姓名或員工代號</label>
 <input id="q" type="search" inputmode="search" autocomplete="off"
-placeholder="例如：劉家倫 或 645213" aria-describedby="results-meta">
+placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 </div>
 <div class="chips" id="chips" role="group" aria-label="依組別篩選"></div>
 </div>
@@ -250,7 +252,7 @@ placeholder="例如：劉家倫 或 645213" aria-describedby="results-meta">
 <div class="results" id="results"></div>
 </section>
 
-<section class="card person-bar" aria-label="已選擇的人員">
+<section class="card person-bar" id="person-bar" aria-label="已選擇的人員" hidden>
 <div class="who">
 <h2 id="p-name">—</h2><span class="sub mono" id="p-sub"></span>
 <div class="stats" id="p-stats"></div>
@@ -262,7 +264,7 @@ placeholder="例如：劉家倫 或 645213" aria-describedby="results-meta">
 <p class="dl-note" id="dl-note"></p>
 </section>
 
-<div class="main">
+<div class="main" id="main" hidden>
 <section class="card cal-card" aria-label="12 月輪班月曆">
 <div class="cal-head">
 <h3>12 月輪班</h3>
@@ -536,7 +538,7 @@ window.Workshift = { DATA: DATA, buildEvents: buildEvents, buildICS: buildICS, r
 if (typeof document!== "undefined"){
 var employees = DATA.employees;
 employees.forEach(function(e){ e._events = buildEvents(e).length; });
-var selected = employees.filter(function(e){ return e.code === "645213";})[0] || employees[0];
+var selected = null; /* 預設不顯示任何一位的資料，查詢後才顯示 */
 var selectedDay = null;
 var groupFilter = "";
 var today = new Date();
@@ -604,7 +606,11 @@ var emp = employees.filter(function(e){ return e.code === code;})[0];
 if (!emp) return;
 selected = emp;
 selectedDay = todayDay || 1;
+$("person-bar").hidden = false;
+$("main").hidden = false;
 renderPerson(); renderGrid(); renderDetail(); renderResults();
+var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("person-bar").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
 
 function prevDutyCode(emp, day){
@@ -638,6 +644,7 @@ dl.removeAttribute("aria-disabled");
 }
 
 function renderPerson(){
+if (!selected) return;
 var emp = selected;
 var events = buildEvents(emp);
 var dutyDays = emp.days.filter(function(c){
@@ -659,11 +666,12 @@ $("dl-note").textContent = events.length === 0
 ? "輪班表上此人 12 月無工作班資料，無法生成行事曆。"
 : hasYi? "乙班（調車班）無車次資料，ICS 僅含例假／假日事件。"
 : hasBlank? "輪班表上部分日期空白，ICS 僅含已知的工作班與例假。"
-: "下載後請用電腦版 Google 行事曆匯入，提醒才會正常（見下方說明）。";
+: "";
 prepareDownload(emp, events.length);
 }
 
 function renderGrid(){
+if (!selected) return;
 var emp = selected;
 var firstDow = new Date(YEAR, MONTH - 1, 1).getDay(); /* 0=日 */
 var blanks = (firstDow + 6) % 7; /* 週一開頭 */
@@ -727,6 +735,7 @@ dayNote(arrDate) + fmtHM(leg.arrMin) + " 到</div>" +
 }
 
 function renderDetail(){
+if (!selected) return;
 var emp = selected, day = selectedDay || 1;
 var cell = emp.days[day - 1];
 var dow = new Date(YEAR, MONTH - 1, day).getDay();
@@ -797,14 +806,13 @@ msg.textContent = "";
 var subject = "【工作班行事曆生成器】錯誤回報";
 var body = "錯誤回報內容：\n" + text + "\n\n" +
 "回覆 Email：" + (email || "（未填寫）") + "\n" +
-"回報時查詢的人員：" + selected.name + "（" + selected.code + " · " + selected.group + "）\n" +
+"回報時查詢的人員：" + (selected ? selected.name + "（" + selected.code + " · " + selected.group + "）" : "（尚未查詢人員）") + "\n" +
 "來源：2026 年 12 月工作班行事曆生成器";
 window.location.href = "mailto:ddarpam@muse.ai?subject=" +
 encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 });
 
-selectedDay = todayDay || 14;
-renderResults(); renderPerson(); renderGrid(); renderDetail();
+renderResults();
 }
 </script>
 </body>
