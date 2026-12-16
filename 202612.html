@@ -1086,17 +1086,9 @@ var s = dateOf(prev.startDay, l.depMin), e = dateOf(prev.startDay, l.arrMin);
 return (s.getMonth() === MONTH - 1 && s.getDate() === day) ||
 (e.getMonth() === MONTH - 1 && e.getDate() === day);
 });
-var isTwoDay = TWO_DAY_DUTIES.indexOf(prev.code)!== -1;
-body = '<p class="dsub">' + prev.code + " 工作班第二天（" +
-(prev.startDay === 0? "11/30": "12/" + prev.startDay) + " 報到 " +
-duty.report + "）" + (isTwoDay? "。": "，不是整天休息。") + "</p>";
+body = '<p class="dsub">' + prev.code + " 工作班第二天</p>";
 if (legsToday.length)
 body += '<ul class="legs">' + legsToday.map(function(l){ return legHTML(l, prev.startDay);}).join("") + "</ul>";
-else if (isTwoDay)
-body += '<p class="notice">' + prev.code +
-" 是一天就跑完的班，但排班上算兩天的班；這天是它的第二天，沒有車次段，也不是休假。</p>";
-else
-body += '<p class="notice">這天沒有車次段，工作班已在前一天結束。</p>';
 } else if (info.kind === "leave"){
 head += " 休假</h3>";
 } else if (info.kind === "rest"){
