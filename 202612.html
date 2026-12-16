@@ -1118,8 +1118,6 @@ fmtHM(dd.end) + " 下班</span> · 提醒 " +
 fmtHM(dd.start - 60) + "、" + fmtHM(dd.start - 30) + "</p>";
 } else if (isTemp(cell)){
 head += " " + cell + " 臨時班</h3>";
-body = '<p class="notice">5Y／5D／5E／5X 為臨時加班車，以月為單位定義；12 月尚無 ' +
-cell + ' 的定義，只顯示代號，不生成行事曆事件。</p>';
 } else if (leaveTitle(cell)){
 head += " " + leaveTitle(cell) + "</h3>";
 } else if (isNote(cell)){
