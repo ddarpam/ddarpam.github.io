@@ -289,7 +289,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <h3>12 月輪班</h3>
 <div class="legend" id="legend">
 <span><i class="sw duty"></i>工作班</span>
-<span><i class="sw leave"></i>例假／休假／公假</span>
+<span><i class="sw leave"></i>例假／休假／公假／照顧假／陪產假</span>
 <span><i class="sw rest"></i>休／—（前一班第二天／休息）</span>
 </div>
 </div>
@@ -425,10 +425,14 @@ function isYi(cell){ return cell === "Ò1" || cell === "Ò2" || cell === "Ò2¾"
    日／日勤 08:00-16:30、日9:00 09:00-17:30、日2 11:00 11:00-19:30
    （上4小時、休息30分、再上4小時）生成日勤事件；
    5Y/5D/5E/5X 臨時加班車以月定義，未定義只顯示代號；
-   日替/南調動/北調動/夜與照顧/陪產/補休只顯示註記；
-   「公」是公假，跟休假、例假一樣生成整天黃色事件。5R 有定義照常生成。 */
-var NOTE_CELLS = ["日替","南調動","北調動","夜","照顧","陪產","補休"];
-var LEAVE_NOTES = ["照顧","陪產","補休"];
+   日替/南調動/北調動/夜只顯示註記；
+   休假、「公」（公假）、照顧（照顧假）、陪產（陪產假）、補休（休假）
+   都跟例假一樣生成整天黃色事件，月曆格子下方寫假別名稱。
+   5R 有定義照常生成。 */
+var NOTE_CELLS = ["日替","南調動","北調動","夜"];
+var LEAVE_TITLES = { "休假": "休假", "公": "公假", "照顧": "照顧假",
+"陪產": "陪產假", "補休": "休假"};
+function leaveTitle(cell){ return LEAVE_TITLES[cell] || null;}
 function isNote(cell){ return NOTE_CELLS.indexOf(cell)!== -1;}
 function isTemp(cell){
 return !!cell && /^5[A-Z]/.test(cell) && !DUTIES[normCell(cell)];
@@ -578,10 +582,11 @@ events.push({ title: cell === "例假"? "例假": "假日", allday: true, day: d
 start: dateOf(day, 0), end: dateOf(day + 1, 0), reminders: [], kind: "leave"});
 return;
 }
-/* 休假／公假（「公」）：跟例假一樣，整天事件、黃色、狀態有空（kind leave） */
-if (cell === "休假" || cell === "公" ||
+/* 休假／公假／照顧假／陪產假（補休寫休假）：跟例假一樣，
+   整天事件、黃色、狀態有空（kind leave） */
+if (leaveTitle(cell) ||
 (cell === "休" && restDayInfo(emp, day).kind === "leave")){
-events.push({ title: cell === "公"? "公假": "休假", allday: true, day: day,
+events.push({ title: leaveTitle(cell) || "休假", allday: true, day: day,
 start: dateOf(day, 0), end: dateOf(day + 1, 0), reminders: [], kind: "leave"});
 return;
 }
@@ -610,7 +615,7 @@ events.forEach(function(ev, i){ ev.seq = i;});
 return events;
 }
 
-/* G組以一天為單位：選定日期的整班（含跨夜段）／例假／休假／公假／日勤；
+/* G組以一天為單位：選定日期的整班（含跨夜段）／例假／休假／公假／照顧假／陪產假／日勤；
    選休／— 且是前一班第二天時，給當天的車次段（580／538 第二天無車次段）；
    不是第二天的休假給整天黃色事件，休息不生成事件。 */
 function eventsForDay(emp, day){
@@ -797,9 +802,12 @@ return c && (DUTIES[normCell(c)] || parseDayDuty(c) || isYi(c));
 var tempDays = emp.days.filter(function(c){ return isTemp(c);}).length;
 var leaveDays = emp.days.filter(function(c){ return c === "例假";}).length;
 var restLeaveDays = emp.days.filter(function(c, i){
-return c === "休假" || (c === "休" && restDayInfo(emp, i + 1).kind === "leave");
+return c === "休假" || c === "補休" ||
+(c === "休" && restDayInfo(emp, i + 1).kind === "leave");
 }).length;
 var publicLeaveDays = emp.days.filter(function(c){ return c === "公";}).length;
+var careLeaveDays = emp.days.filter(function(c){ return c === "照顧";}).length;
+var paternityLeaveDays = emp.days.filter(function(c){ return c === "陪產";}).length;
 $("p-name").textContent = emp.name;
 $("p-sub").textContent = emp.code + " · " + emp.group;
 $("p-stats").innerHTML =
@@ -808,6 +816,8 @@ $("p-stats").innerHTML =
 '<span class="stat">例假 <b>' + leaveDays + "</b> 天</span>" +
 (restLeaveDays? '<span class="stat">休假 <b>' + restLeaveDays + "</b> 天</span>": "") +
 (publicLeaveDays? '<span class="stat">公假 <b>' + publicLeaveDays + "</b> 天</span>": "") +
+(careLeaveDays? '<span class="stat">照顧假 <b>' + careLeaveDays + "</b> 天</span>": "") +
+(paternityLeaveDays? '<span class="stat">陪產假 <b>' + paternityLeaveDays + "</b> 天</span>": "") +
 '<span class="stat">行事曆事件 <b>' + events.length + "</b> 個</span>";
 $("download-label").textContent = dlEvents.length
 ? (isG? "下載 12/" + day + " ICS（" + dlEvents.length + " 個事件）"
@@ -821,8 +831,8 @@ $("dl-note").textContent = dlEvents.length
 ? "G 組以一天為單位下載：12/" + day + " 為前一班第二天，此檔含當天車次段；若已下載前一天整班，不需重複匯入。"
 : "G 組以一天為單位下載：此檔只含 12/" + day + " 的" +
 (cell === "例假"? "例假"
-: cell === "休假" || (cell === "休" && restDayInfo(emp, day).kind === "leave")? "休假（整天，黃色）"
-: cell === "公"? "公假（整天，黃色）"
+: leaveTitle(cell)? leaveTitle(cell) + "（整天，黃色）"
+: cell === "休" && restDayInfo(emp, day).kind === "leave"? "休假（整天，黃色）"
 : parseDayDuty(cell)? "日勤": "整班（含跨夜段）") +
 "，點月曆其他日期可換一天下載。")
 : (cell === "休" || cell === "—") && restDayInfo(emp, day).kind === "second"
@@ -837,8 +847,8 @@ $("dl-note").textContent = dlEvents.length
 } else {
 $("dl-note").textContent = events.length === 0
 ? "輪班表上此人 12 月無工作班資料，無法生成行事曆。"
-: hasYi? "乙班（調車班）無車次資料，ICS 僅含例假／休假／公假／假日事件。"
-: hasBlank? "輪班表上部分日期空白，ICS 僅含已知的工作班、例假、休假與公假。"
+: hasYi? "乙班（調車班）無車次資料，ICS 僅含例假／休假／公假／照顧假／陪產假／假日事件。"
+: hasBlank? "輪班表上部分日期空白，ICS 僅含已知的工作班、例假、休假、公假、照顧假與陪產假。"
 : "";
 }
 prepareDownload(emp, dlEvents.length, isG? day: null);
@@ -849,12 +859,12 @@ if (!selected) return;
 var emp = selected;
 $("legend").innerHTML = emp.group === "G組"
 ? '<span><i class="sw duty"></i>工作班／日勤</span>' +
-'<span><i class="sw leave"></i>例假／休假／公假</span>' +
+'<span><i class="sw leave"></i>例假／休假／公假／照顧假／陪產假</span>' +
 '<span><i class="sw rest"></i>休／—（前一班第二天／休息）</span>' +
 '<span><i class="sw temp"></i>臨時班未定義</span>' +
 '<span><i class="sw note"></i>註記</span>'
 : '<span><i class="sw duty"></i>工作班</span>' +
-'<span><i class="sw leave"></i>例假／休假／公假</span>' +
+'<span><i class="sw leave"></i>例假／休假／公假／照顧假／陪產假</span>' +
 '<span><i class="sw rest"></i>休／—（前一班第二天／休息）</span>';
 var firstDow = new Date(YEAR, MONTH - 1, 1).getDay(); /* 0=日 */
 var blanks = (firstDow + 6) % 7; /* 週一開頭 */
@@ -864,7 +874,7 @@ for (var day = 1; day <= DAYS; day++){
 var cell = emp.days[day - 1];
 var dow = new Date(YEAR, MONTH - 1, day).getDay();
 var cls = "cell", code = "", sub = "";
-if (cell === "例假" || cell === "ƅĨ"){ cls += " leave"; code = displayCell(cell); sub = "整天";}
+if (cell === "例假" || cell === "ƅĨ"){ cls += " leave"; code = displayCell(cell); sub = "";}
 else if (cell === "休" || cell === "—"){
 var info = restDayInfo(emp, day);
 if (info.kind === "leave"){ cls += " leave"; code = "休假"; sub = "休假";}
@@ -888,12 +898,12 @@ code = cell.indexOf("日2") === 0? "日2"
 sub = fmtHM(dd.start) + "–\n" + fmtHM(dd.end);
 }
 else if (isTemp(cell)){ cls += " temp"; code = cell; sub = "臨時班\n未定義";}
-else if (cell === "休假" || cell === "公"){
-cls += " leave"; code = cell; sub = cell === "公"? "公假": "休假";
+else if (leaveTitle(cell)){
+cls += " leave"; code = cell; sub = leaveTitle(cell);
 }
 else if (isNote(cell)){
 code = cell;
-cls += " note"; sub = LEAVE_NOTES.indexOf(cell)!== -1? "請假註記": "註記";
+cls += " note"; sub = "註記";
 }
 else {
 code = displayCell(cell);
@@ -951,7 +961,6 @@ var head = "<h3>12/" + day + "（週" + WEEK[dow] + "）";
 var body = "";
 if (cell === "例假" || cell === "ƅĨ"){
 head += " " + displayCell(cell) + "</h3>";
-body = '<p class="dsub">整天事件，匯入後為黃色、狀態有空（若未生效請手動改）。</p>';
 } else if (cell === "休" || cell === "—"){
 var info = restDayInfo(emp, day);
 if (info.kind === "second" && DUTIES[info.prev.code]){
@@ -976,10 +985,6 @@ else
 body += '<p class="notice">這天沒有車次段，工作班已在前一天結束。</p>';
 } else if (info.kind === "leave"){
 head += " 休假</h3>";
-body = '<p class="dsub">' + (info.prev
-? "前一天 " + info.prev.code + " 是一天的工作班，當天已結束；"
-: "") +
-"這天的「休」不是工作班跨來的第二天，是休假。整天事件，匯入後跟例假一樣為黃色、狀態有空（若未生效請手動改）。</p>";
 } else if (info.kind === "rest"){
 head += " " + cell + "</h3>";
 body = '<p class="dsub">' + (info.prev
@@ -1009,15 +1014,12 @@ fmtHM(dd.start - 60) + "、" + fmtHM(dd.start - 30) + "</p>";
 head += " " + cell + " 臨時班</h3>";
 body = '<p class="notice">5Y／5D／5E／5X 為臨時加班車，以月為單位定義；12 月尚無 ' +
 cell + ' 的定義，只顯示代號，不生成行事曆事件。</p>';
-} else if (cell === "休假" || cell === "公"){
-head += " " + (cell === "公"? "公假": "休假") + "</h3>";
-body = '<p class="dsub">' + (cell === "公"? "公假": "休假") +
-"。整天事件，匯入後跟休假、例假一樣為黃色、狀態有空（若未生效請手動改）。</p>";
+} else if (leaveTitle(cell)){
+head += " " + leaveTitle(cell) + "</h3>";
 } else if (isNote(cell)){
 head += " " + cell + "</h3>";
-body = '<p class="notice">' + (LEAVE_NOTES.indexOf(cell)!== -1
-? "「" + cell + "」是請假註記，只顯示在月曆上，不生成行事曆事件。"
-: "「" + cell + "」只顯示註記，本頁沒有工作內容，不生成行事曆事件。") + "</p>";
+body = '<p class="notice">「' + cell +
+"」只顯示註記，本頁沒有工作內容，不生成行事曆事件。</p>";
 } else if (!DUTIES[normCell(cell)]){
 head += " " + displayCell(cell) + "</h3>";
 body = '<p class="notice">本頁沒有這個工作班的定義，只顯示代號，不生成行事曆事件。</p>';
