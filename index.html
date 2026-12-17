@@ -3,7 +3,7 @@
 var AVAILABLE=['202612'];
 var now=new Date(), cur=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0');
 var target=AVAILABLE.includes(cur)?cur:AVAILABLE[AVAILABLE.length-1];
-location.replace(target+'.html');
+location.replace('Calendar/'+target+'.html');
 </script>
 <p>正在開啟當月工作班行事曆…</p>
 </body></html>
