@@ -322,7 +322,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 </div>
 <div class="chips" id="chips" role="group" aria-label="依組別篩選"></div>
 </div>
-<p class="results-meta" id="results-meta">輸入姓名或代號查詢，或點組別列出整組人員。共 183 人，G 組 50 人已補 12/1–19 派班（其中 10 人尚無可生成事件），G 組以一天為單位下載。</p>
+<p class="results-meta" id="results-meta">輸入姓名或代號查詢，或點組別列出整組人員。</p>
 <div class="results" id="results"></div>
 </section>
 
@@ -893,11 +893,7 @@ function renderResults(){
 var q = qEl.value.trim();
 if (!q &&!groupFilter){
 resultsEl.innerHTML = "";
-var gAll = employees.filter(function(e){ return e.group === "G組";});
-var gBlank = gAll.filter(function(e){ return!e._events;}).length;
-metaEl.textContent = "輸入姓名或代號查詢，或點組別列出整組人員。共 " + employees.length +
-" 人，G 組 " + gAll.length + " 人已補 12/1–19 派班（其中 " + gBlank +
-" 人尚無可生成事件），G 組以一天為單位下載。";
+metaEl.textContent = "輸入姓名或代號查詢，或點組別列出整組人員。";
 return;
 }
 var list = employees.filter(function(e){ return matches(e, q);});
