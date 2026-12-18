@@ -245,6 +245,17 @@ display:inline-flex;align-items:center;gap:8px;
 .report-note{margin:0;color:var(--muted);font-size:15px;flex:1 1 280px}
 #report-msg{margin:12px 0 0;font-size:16px;font-weight:700;color:var(--weekend)}
 #report-msg:empty{display:none}
+.changelog{margin-top:16px;padding:18px}
+.changelog-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.changelog-head h3{margin:0;font-size:19.5px;font-weight:900}
+#changelog-toggle{margin-left:auto;min-height:48px;padding:11px 20px;border-radius:12px;cursor:pointer;font-family:inherit;background:var(--surface);color:var(--teal);border:2px solid var(--teal);font-size:17.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px}
+#changelog-toggle[aria-expanded="true"]{background:var(--teal);color:var(--teal-ink)}
+#changelog-panel{margin-top:16px}
+#changelog-panel[hidden]{display:none}
+.changelog-day{margin-top:14px}
+.changelog-day:first-child{margin-top:0}
+.changelog-date{font-size:16.5px;font-weight:900}
+.changelog-day ul{margin:6px 0 0;padding-left:19px;display:flex;flex-direction:column;gap:5px;font-size:15.5px;color:var(--muted)}
 footer{margin-top:18px;color:var(--muted);font-size:14px;text-align:center}
 
 @media (max-width:820px){
@@ -258,11 +269,12 @@ header.top h1{font-size:clamp(24px,6.8vw,28px)}
 .mn-title{flex-basis:100%}
 .mn-select{flex:1 1 38%;min-width:0}
 #mn-go{flex:0 1 150px}
-.search-card,.person-bar,.cal-card,.detail,.how,.duty-report,.report{padding:13px}
+.search-card,.person-bar,.cal-card,.detail,.how,.duty-report,.report,.changelog{padding:13px}
 .import-btn{width:100%}
 .duty-report-btn{margin-left:0;width:100%}
 .report-grid{grid-template-columns:1fr}
 #report-toggle{margin-left:0;width:100%;justify-content:center}
+#changelog-toggle{margin-left:0;width:100%;justify-content:center}
 #report-send{width:100%;justify-content:center}
 .dow,.grid{gap:4px}
 .cell{min-height:72px;padding:5px 5px;border-radius:10px}
@@ -276,7 +288,7 @@ header.top h1{font-size:clamp(24px,6.8vw,28px)}
 .results{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 }
 @media print{
-.month-nav,.search-card,#download,.how,.duty-report,.report,.ym-chev{display:none}
+.month-nav,.search-card,#download,.how,.duty-report,.report,.changelog,.ym-chev{display:none}
 body{background:#fff}
 .card{box-shadow:none}
 }
@@ -408,6 +420,23 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 傳送回報
 </button>
 <p class="report-note">按「傳送回報」會開啟你的郵件 App，收件人與內容都已填好，再按寄出即可送出。</p>
+</div>
+</div>
+</section>
+
+<section class="card changelog" aria-label="更新日誌">
+<div class="changelog-head">
+<h3>更新日誌</h3>
+<button type="button" id="changelog-toggle" aria-expanded="false" aria-controls="changelog-panel">更新日誌</button>
+</div>
+<div id="changelog-panel" hidden>
+<div class="changelog-day">
+<div class="changelog-date">2026/12/18</div>
+<ul>
+<li>更新了G組的工作排班內容</li>
+<li>提高G組工作排班辨識正確性</li>
+<li>修正了車次與車種的辨識，改善上班時間的提醒正確性</li>
+</ul>
 </div>
 </div>
 </section>
@@ -1157,6 +1186,15 @@ duty2.legs.length + " 段" +
 }
 $("detail").innerHTML = head + body;
 }
+
+
+/* ---------- 更新日誌 ---------- */
+$("changelog-toggle").addEventListener("click", function(){
+var panel = $("changelog-panel");
+var open = panel.hidden;
+panel.hidden = !open;
+this.setAttribute("aria-expanded", open ? "true" : "false");
+});
 
 /* ---------- 錯誤回報（mailto 寄到 Muse Mail） ---------- */
 $("report-toggle").addEventListener("click", function(){
