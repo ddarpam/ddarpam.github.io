@@ -17,7 +17,7 @@ button{background:#0b5cad;color:#fff;border:0;font-weight:800;margin-top:16px;cu
 footer{color:#7a8794;font-size:14px;text-align:center;margin-top:20px;line-height:1.6}
 </style></head><body><div class="wrap">
 <h1>車次司機員查詢</h1>
-<p class="sub" id="sub">輸入車次，查詢今天開車的司機員</p>
+<p class="sub" id="sub">輸入車次，開車的司機員</p>
 <div class="card">
 <label for="train">車次</label><input id="train" inputmode="numeric" placeholder="例如：108">
 <button id="go">查詢</button>
@@ -65,5 +65,5 @@ function search(){
 document.getElementById('go').addEventListener('click',search);
 document.getElementById('train').addEventListener('keydown',function(e){if(e.key==='Enter')search();});
 var n=new Date();
-document.getElementById('sub').textContent='輸入車次，查詢今天（'+(n.getMonth()+1)+'/'+n.getDate()+'）開車的司機員';
+document.getElementById('sub').textContent='輸入車次，開車的司機員';
 </script></body></html>
