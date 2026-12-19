@@ -217,7 +217,7 @@ display:inline-flex;align-items:center;justify-content:center;gap:9px;
 .report-head h3{margin:0;font-size:19.5px;font-weight:900}
 .report-head p{margin:0;color:var(--muted);font-size:15.5px;flex:1 1 260px}
 #report-toggle{
-margin-left:auto;min-height:48px;padding:11px 20px;border-radius:12px;cursor:pointer;font-family:inherit;
+margin-left:auto;min-width:150px;justify-content:center;min-height:48px;padding:11px 20px;border-radius:12px;cursor:pointer;font-family:inherit;
 background:var(--surface);color:var(--weekend);border:2px solid var(--weekend);
 font-size:17.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;
 }
@@ -250,7 +250,7 @@ display:inline-flex;align-items:center;gap:8px;
 .changelog{margin-top:16px;padding:18px}
 .changelog-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .changelog-head h3{margin:0;font-size:19.5px;font-weight:900}
-#changelog-toggle{margin-left:auto;min-height:48px;padding:11px 20px;border-radius:12px;cursor:pointer;font-family:inherit;background:var(--surface);color:var(--teal);border:2px solid var(--teal);font-size:17.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px}
+#changelog-toggle{margin-left:auto;min-width:150px;justify-content:center;min-height:48px;padding:11px 20px;border-radius:12px;cursor:pointer;font-family:inherit;background:var(--surface);color:var(--teal);border:2px solid var(--teal);font-size:17.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px}
 #changelog-toggle[aria-expanded="true"]{background:var(--teal);color:var(--teal-ink)}
 #changelog-panel{margin-top:16px}
 #changelog-panel[hidden]{display:none}
@@ -310,7 +310,7 @@ body{background:#fff}
 </select>
 <button type="button" id="mn-go" disabled>目前月份</button>
 </nav>
-<p>彰化機務段機班 — 輸入姓名或員工代號，查 12 月輪班、每段車次，並下載可匯入行事曆的 ICS 檔（G 組選一天下載，其他組整月下載）。</p>
+<p>彰化機務段司機員工作班行事曆生成器 — 輸入姓名或員工代號，下載可匯入行事曆的 ICS 檔</p>
 </header>
 
 <section class="card search-card" aria-label="查詢人員">
@@ -444,7 +444,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 </div>
 </section>
 
-<footer>資料來源：115 年 12 月員工輪班表、工作班表（115/11/29 改點）；G 組為 12/1–19 手寫派班辨識結果。如與正式派班有出入，以段內公告為準。</footer>
+<footer>資料來源：115 年 12 月員工輪班表、工作班表（115/11/29 改點）；G 組為手寫派班辨識結果。如與正式派班有出入，以段內公告為準。</footer>
 </div>
 
 <script>
