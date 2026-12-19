@@ -388,7 +388,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <section class="card report" aria-label="錯誤回報">
 <div class="report-head">
 <h3>發現資料有誤？</h3>
-<p>工作班內容、車次或排班資料有錯誤，請回報，確認後會修正。</p>
+<p>工作班內容、車次或排班資料有錯誤，請回報，確認後會修正。或是有其他建議也能填寫。</p>
 <button type="button" id="report-toggle" aria-expanded="false" aria-controls="report-panel">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5h.01"/><path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
 錯誤回報
@@ -398,19 +398,18 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <div class="report-grid">
 <div>
 <div class="report-field">
-<label for="report-email">你的 Email（選填，修正完成後回覆你用）</label>
+<label for="report-email">你的 Email（選填，修正完成後會回覆通知）</label>
 <input id="report-email" type="email" inputmode="email" autocomplete="email" placeholder="例如：name@example.com，不填也可以">
 </div>
 <div class="report-field">
 <label for="report-text">錯誤回報內容 <span class="req">＊必填</span></label>
-<textarea id="report-text" placeholder="請寫下哪裡有誤，越具體越好"></textarea>
+<textarea id="report-text" placeholder="請寫下錯誤地方，越具體越好。或是寫改善建議"></textarea>
 </div>
 </div>
 <div class="report-examples">
-<h4>例如這樣寫</h4>
+<h4>例如</h4>
 <ul>
-<li>OOO 工作班內容有誤</li>
-<li>OOO 工作班的 XXXX 車次資料有誤</li>
+<li>OOO 工作班內容或車次資料有誤</li>
 <li>劉 OO 的排班資料有誤</li>
 </ul>
 </div>
