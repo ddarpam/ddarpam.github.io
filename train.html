@@ -211,7 +211,7 @@ hits.push({emp:emp,code:code,leg:leg,startDay:startDay,duty:d});
 });
 });
 });
-hits.sort(function(a,b){return (a.leg.ride-b.leg.ride)||(a.leg.depMin-b.leg.depMin);});
+hits.sort(function(a,b){return a.leg.depMin-b.leg.depMin;});
 if(!hits.length){out.innerHTML='<div class="no-result">今天查無 '+esc(t)+' 次的司機員資料。可能是該車次今天未開行、非彰化機務段擔當，或 G 組派班尚未更新。</div>';return;}
 out.innerHTML=hits.map(function(h){
 var l=h.leg;
