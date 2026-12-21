@@ -176,7 +176,8 @@ return new Date(YEAR, MONTH - 1, day, Math.floor(mins / 60), mins % 60, 0);
    例外：580、538 車次一天就跑完、不跨夜，但排班上算兩天的班，
    後面的休／— 皆是前一班第二天，不是休假／休息（第二天無車次段）。 */
 
-function norm(c){return (c||"").replace(/^\*/,"");}
+function norm(c){c=(c||"").replace(/^\*/,"");
+if(c==="510½V")return "510AV";if(c==="581½V")return "581AV";if(c==="541½V")return "541";return c;}
 function dutyFor(emp,day){if(day<1)return norm(emp.prev);if(day>31)return "";return norm(emp.days[day-1]);}
 function legHTML(leg,dutyDay){
 var depDate=dateOf(dutyDay,leg.depMin),arrDate=dateOf(dutyDay,leg.arrMin);
