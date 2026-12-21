@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
+<title>公文下載</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#e9eff1; --surface:#ffffff; --surface2:#f2f6f7; --ink:#14272e; --muted:#5b7078;
+--line:#d3dee2; --teal:#0f4c5c; --teal-ink:#ffffff; --teal-soft:#dcebee;
+--amber:#f6bf26; --focus:#0f7d99; --shadow:0 10px 28px rgba(15,55,68,.10);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0d1518; --surface:#162227; --surface2:#1b2a30; --ink:#e9f2f4; --muted:#9db4bb;
+--line:#2b3f46; --teal:#2b8aa6; --teal-ink:#ffffff; --teal-soft:#17333d;
+--amber:#f6bf26; --focus:#4fc3dc; --shadow:0 10px 28px rgba(0,0,0,.35);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+header.top{margin:6px 0 18px}
+header.top h1{margin:0;font-size:clamp(28px,5.4vw,40px);font-weight:900}
+header.top p{margin:6px 0 0;color:var(--muted);font-size:16.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.item{display:block;padding:16px;margin-bottom:12px;text-decoration:none;color:inherit;cursor:pointer}
+.item:hover{border-color:var(--focus)}
+.item h2{margin:0;font-size:20px;font-weight:900}
+.meta{color:var(--muted);font-size:14.5px;margin-top:4px}
+.brief{margin-top:8px;font-size:16px;color:var(--ink)}
+.tag{display:inline-block;background:var(--teal-soft);color:var(--teal);border-radius:8px;padding:1px 8px;font-size:13.5px;font-weight:700;margin-right:6px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:16.5px}
+.back{display:inline-block;margin-bottom:14px;color:var(--teal);font-weight:700;text-decoration:none;font-size:16px;cursor:pointer}
+.article{padding:20px 18px}
+.article h2{margin:0;font-size:26px;font-weight:900}
+.summary{margin-top:14px;font-size:17px;white-space:pre-wrap}
+.article img.photo{width:100%;border-radius:12px;margin-top:16px;border:1px solid var(--line)}
+.dl{display:block;text-align:center;margin-top:18px;padding:14px;border-radius:14px;background:var(--teal);color:var(--teal-ink);font-size:18px;font-weight:900;text-decoration:none}
+.dl:hover{background:var(--focus)}
+footer{margin-top:22px;color:var(--muted);font-size:14px;text-align:center}
+</style></head>
+<body><div class="wrap">
+<header class="top"><h1>公文下載</h1><p>彰化機務段公文與公告</p></header>
+<div id="app"></div>
+<footer>文章與檔案保存半年</footer>
+</div>
+<script>
+var articles = [];
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmtDate(d){return d||''}
+function renderList(){
+  var app=document.getElementById('app');
+  if(!articles.length){app.innerHTML='<div class="card empty">目前沒有公文</div>';return}
+  app.innerHTML=articles.map(function(a){
+    return '<a class="card item" href="#'+esc(a.id)+'">'
+      +'<h2>'+esc(a.title)+'</h2>'
+      +'<div class="meta"><span class="tag">'+esc(a.type||'檔案')+'</span>'+esc(fmtDate(a.date))+'</div>'
+      +'<div class="brief">'+esc(a.brief||'')+'</div></a>';
+  }).join('');
+}
+function renderArticle(id){
+  var a=articles.filter(function(x){return String(x.id)===String(id)})[0];
+  var app=document.getElementById('app');
+  if(!a){renderList();return}
+  var html='<a class="back" href="#">← 回列表</a><div class="card article">'
+    +'<h2>'+esc(a.title)+'</h2>'
+    +'<div class="meta"><span class="tag">'+esc(a.type||'檔案')+'</span>'+esc(fmtDate(a.date))+'</div>'
+    +'<div class="summary">'+esc(a.summary||'')+'</div>';
+  if(a.photo){html+='<img class="photo" src="'+esc(a.photo)+'" alt="">'}
+  if(a.download){html+='<a class="dl" href="'+esc(a.download)+'">下載檔案</a>'}
+  html+='</div>';
+  app.innerHTML=html;
+  window.scrollTo(0,0);
+}
+function route(){
+  var id=location.hash.replace('#','');
+  if(id){renderArticle(decodeURIComponent(id))}else{renderList()}
+}
+fetch('data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+  articles=(d.articles||[]).slice().sort(function(x,y){return String(y.date).localeCompare(String(x.date))});
+  route();
+}).catch(function(){renderList()});
+window.addEventListener('hashchange',route);
+</script></body></html>
