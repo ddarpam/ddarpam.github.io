@@ -58,8 +58,7 @@ function renderList(){
   app.innerHTML=articles.map(function(a){
     return '<a class="card item" href="#'+esc(a.id)+'">'
       +'<h2>'+esc(a.title)+'</h2>'
-      +'<div class="meta"><span class="tag">'+esc(a.type||'檔案')+'</span>'+esc(fmtDate(a.date))+'</div>'
-      +'<div class="brief">'+esc(a.brief||'')+'</div></a>';
+      +'<div class="meta"><span class="tag">'+esc(a.type||'檔案')+'</span>'+esc(fmtDate(a.date))+'</div></a>';
   }).join('');
 }
 function renderArticle(id){
