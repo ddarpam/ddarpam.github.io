@@ -41,6 +41,9 @@ header.top p{margin:6px 0 0;color:var(--muted);font-size:16.5px}
 .back{display:inline-block;margin-bottom:14px;color:var(--teal);font-weight:700;text-decoration:none;font-size:16px;cursor:pointer}
 .article{padding:20px 18px}
 .article h2{margin:0;font-size:26px;font-weight:900}
+.article-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#share-btn{width:52px;height:52px;flex:none;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+#share-btn:hover{border-color:var(--focus)}
 .summary{margin-top:14px;font-size:17px;white-space:pre-wrap}
 .article img.photo{width:100%;border-radius:12px;margin-top:16px;border:1px solid var(--line)}
 .dl{display:block;text-align:center;margin-top:18px;padding:14px;border-radius:14px;background:var(--teal);color:var(--teal-ink);font-size:18px;font-weight:900;text-decoration:none}
@@ -74,13 +77,20 @@ function renderArticle(id){
   var app=document.getElementById('app');
   if(!a){renderList();return}
   var html='<a class="back" href="#">← 回列表</a><div class="card article">'
-    +'<h2>'+esc(a.title)+'</h2>'
+    +'<div class="article-head"><h2>'+esc(a.title)+'</h2>'
+    +'<button id="share-btn" aria-label="分享這篇文章"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>'
     +'<div class="meta"><span class="tag">'+esc(a.type||'檔案')+'</span>'+esc(fmtDate(a.date))+'</div>'
     +'<div class="summary">'+esc(a.summary||'')+'</div>';
   if(a.photo){html+='<img class="photo" src="'+esc(a.photo)+'" alt="">'}
   if(a.download){html+='<a class="dl" href="'+esc(a.download)+'">下載檔案</a>'}
   html+='</div>';
   app.innerHTML=html;
+  document.getElementById('share-btn').addEventListener('click',function(){
+    var url=location.href;
+    if(navigator.share){navigator.share({title:a.title,url:url}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){alert('連結已複製')})}
+    else{prompt('複製這篇文章的連結',url)}
+  });
   window.scrollTo(0,0);
 }
 var searchOpen=false;
