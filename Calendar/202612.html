@@ -210,6 +210,10 @@ background:var(--teal);color:var(--teal-ink);font-size:18px;font-weight:900;text
 display:inline-flex;align-items:center;justify-content:center;gap:9px;
 }
 .duty-report-btn:hover{background:var(--focus)}
+.duty-report-btns{display:flex;flex-direction:column;gap:10px;flex:1 1 100%}
+.duty-report-btns .duty-report-btn{width:100%}
+.line-report-btn{background:#06c755;color:#fff}
+.line-report-btn:hover{background:#05a648}
 .duty-report-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .duty-report-btn svg{flex:none}
 .report{margin-top:16px;padding:18px}
@@ -377,11 +381,17 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <section class="card duty-report" aria-label="日勤組工作班回報">
 <h3>日勤組工作班回報</h3>
 <div class="duty-report-action">
+<div class="duty-report-btns">
+<a class="duty-report-btn line-report-btn" href="https://line.me/R/ti/p/@337wctfs" target="_blank" rel="noopener">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+使用Line回報
+</a>
 <a class="duty-report-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfTxkL5Ee2sBseHpd7i3fDnrXCn4ns-V6RU5P59BbI8mkFAcQ/viewform?usp=dialog" target="_blank" rel="noopener">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="m6.5 9.5 5.5-5.5 5.5 5.5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg>
-開啟日勤組工作班回報表單
+開啟表單回報
 </a>
-<p>請開啟表單上傳排班表照片（可附加多個照片檔）。</p>
+</div>
+<p>請加Line小助手或開啟表單，上傳排班表照片。</p>
 </div>
 </section>
 
@@ -431,6 +441,12 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <button type="button" id="changelog-toggle" aria-expanded="false" aria-controls="changelog-panel">更新日誌</button>
 </div>
 <div id="changelog-panel" hidden>
+<div class="changelog-day">
+<div class="changelog-date">2026/12/22</div>
+<ul>
+<li>新增使用Line回報日勤組工作排班</li>
+</ul>
+</div>
 <div class="changelog-day">
 <div class="changelog-date">2026/12/19</div>
 <ul>
