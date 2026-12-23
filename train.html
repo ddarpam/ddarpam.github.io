@@ -72,7 +72,7 @@ footer{margin-top:18px;color:var(--muted);font-size:14px;text-align:center;line-
 <button id="go">查詢</button>
 <div id="result"></div>
 </section>
-<footer>資料來源：115 年 12 月員工輪班表、工作班表（115/11/29 改點）；G 組為手寫派班辨識結果。如與正式派班有出入，以段內公告為準。</footer>
+<footer>資料來源：115 年 12 月員工輪班表、工作班表（115/11/29 改點，12/29 起依新交番表）；G 組為手寫派班辨識結果。如與正式派班有出入，以段內公告為準。</footer>
 </div>
 <script>
 var YEAR=2026, MONTH=12;
@@ -85,6 +85,9 @@ DUTIES["553V"]=cloneDuty("553");
 {train:"103",ride:true,dep:"汐止",dep_time:"6.05",dep_day:1,dep_label:"站接",arr:"彰化",arr_time:"9.15",arr_day:1,arr_label:"站交"}]);
 DUTIES["513V"]=d;})();
 (function(){var d=cloneDuty("581");d.report="11:18";DUTIES["581AV"]=d;})();
+DUTIES["545"]={duty:"545",report:"8:00",legs:[
+{train:"2012",ride:false,dep:"彰化",dep_time:"9.03",dep_day:0,dep_label:"出庫",arr:"三義",arr_time:"9.59",arr_day:0,arr_label:"站交"},
+{train:"2011",ride:false,dep:"三義",dep_time:"10.25",dep_day:0,dep_label:"站接",arr:"彰化",arr_time:"11.18",arr_day:0,arr_label:"入庫"}]};
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function parseHM(s){ var p = s.split(/[:.]/); return (+p[0]) * 60 + (+p[1]);}
 function fmtHM(mins){
@@ -108,7 +111,7 @@ if (leg.ride) return 40; /* 便乘：開車前 40 分上班 */
 if (leg.dep_label === "站接") return 50; /* 站接：開車前 50 分 */
 var t = leg.train.replace(/^\*/, "").replace(/[ABC]$/, "");
 if (E500_SPECIAL[t]) return 70;
-var ty = trainType(leg.train);
+var ty = leg.trainType || trainType(leg.train);
 if (ty === "900" || ty === "R200") return 70; /* EMU900／R200 貨車出庫 */
 if (ty === "3000") return 80; /* EMU3000 出庫 */
 if (ty === "E500" || ty === "E1000") return 90; /* 推拉式自強出庫 */
@@ -119,14 +122,43 @@ if (leg.ride) return 20;
 if (leg.arr_label === "站交") return 30;
 var t = leg.train.replace(/^\*/, "").replace(/[ABC]$/, "");
 if (E500_SPECIAL[t]) return 40;
-var ty = trainType(leg.train);
+var ty = leg.trainType || trainType(leg.train);
 if (ty === "900" || ty === "3000" || ty === "E500" || ty === "E1000") return 50; /* 入庫後 50 分 */
 return 40; /* EMU500/700/800、TEMU2000、R200 入庫後 40 分 */
 }
 
 /* Resolve a duty for a concrete date: legs with absolute minutes + on/off + continuity. */
+/* 115/12/29 新交番表：以工作班「開始日期」判版本。
+   12/28（含）以前開始的班整班用舊版（跨夜到 12/29 早上的段落也是舊時刻）；
+   12/29（含）以後開始的班套用下列差異。562 的 3035 現行資料本來就是
+   豐原→嘉義一段，無需修改；579 只有備註/* 增補，時刻不變，無需修改。
+   例外（使用者 2026-12-23 指示）：556 於 12/28 開始、跨夜到 12/29 的
+   2504 次改用新時刻表時間（新竹 7:10 開、富基 7:40 到）。 */
+var NEW_TABLE_FROM = new Date(2026, 11, 29);
+function applyNewTable(d, code){
+function leg(train){ return d.legs.filter(function(l){ return l.train === train;})[0];}
+if (code === "511") leg("273").arr_time = "18.40";
+else if (code === "518") d.report = "18:00";
+else if (code === "533") leg("2504").arr_time = "7.09";
+else if (code === "543") leg("2600").dep_time = "7.14";
+else if (code === "555"){ d.report = "9:25"; leg("2166").trainType = "900"; leg("2159").trainType = "900";}
+else if (code === "556"){ leg("2504").dep_time = "7.10"; leg("2504").arr_time = "7.40";}
+else if (code === "566"){ leg("2624").dep_time = "18.32"; leg("2624").arr_time = "19.40";}
+else if (code === "573") leg("2144").arr_time = "10.19";
+else if (code === "574") leg("2622").dep_time = "17.00";
+else if (code === "578") leg("2624").dep_time = "19.41";
+else if (code === "580") leg("2223").arr_time = "19.08";
+else if (code === "5R2") leg("2019").arr_time = "18.43";
+}
 function resolveDuty(code, date){
 var d = cloneDuty(code);
+if (date >= NEW_TABLE_FROM) applyNewTable(d, code);
+else if (code === "556" && date >= new Date(2026, 11, 28)){
+/* 12/28 開始跨夜到 12/29：只有隔天 2504 次用新時間，其餘維持舊版 */
+d.legs.forEach(function(leg){
+if (leg.train === "2504"){ leg.dep_time = "7.10"; leg.arr_time = "7.40";}
+});
+}
 if (code === "553" || code === "553V"){
 var wd = date.getDay(); /* 0=日 */
 d.legs.forEach(function(leg){
