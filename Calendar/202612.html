@@ -445,6 +445,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <div class="changelog-date">2026/12/23</div>
 <ul>
 <li>更新12月29日工作班表</li>
+<li>新增工作班表原始檔連結，便乘標記改為「便」</li>
 </ul>
 </div>
 <div class="changelog-day">
@@ -653,7 +654,7 @@ leg.depTag = leg.contPrev? "換": (leg.dep_label === "站接"? "接": "出");
 leg.arrTag = leg.contNext? "換": (leg.arr_label === "站交"? "交": "入");
 }
 leg.title = leg.ride
-? "\u3010" + code + "\u3011ㄅ" + leg.train + "次 " + leg.dep + "→" + leg.arr
+? "\u3010" + code + "\u3011便" + leg.train + "次 " + leg.dep + "→" + leg.arr
 : "\u3010" + code + "\u3011" + leg.train + "次 " + leg.dep + "(" + leg.depTag + ")→" + leg.arr + "(" + leg.arrTag + ")";
 if (leg.contPrev) leg.reminders = [10];
 else {
@@ -1046,7 +1047,9 @@ $("p-stats").innerHTML =
 (paternityLeaveDays? '<span class="stat">陪產假 <b>' + paternityLeaveDays + "</b> 天</span>": "") +
 (sickLeaveDays? '<span class="stat">病假 <b>' + sickLeaveDays + "</b> 天</span>": "") +
 '<span class="stat">行事曆事件 <b>' + events.length + "</b> 個</span>" +
-(G_PHOTO[emp.name]? '<a class="stat stat-photo" href="' + G_PHOTO[emp.name] + '" target="_blank" rel="noopener">檢視照片</a>': "");
+'<a class="stat stat-photo" href="../Files/工作班表_1151129.pdf" target="_blank" rel="noopener">工作班表1151129</a>' +
+'<a class="stat stat-photo" href="../Files/工作班表_1151229.pdf" target="_blank" rel="noopener">工作班表1151229</a>' +
+(G_PHOTO[emp.name]? '<a class="stat stat-photo" href="' + G_PHOTO[emp.name] + '" target="_blank" rel="noopener">排班照片</a>': "");
 $("download-label").textContent = dlEvents.length
 ? (isG? "下載 12/" + day + " ICS（" + dlEvents.length + " 個事件）"
 : "下載 " + emp.name + " 的 ICS（" + dlEvents.length + " 個事件）")
@@ -1172,7 +1175,7 @@ var onText = leg.contPrev? "接續上班，不另報到"
 : "上班 " + fmtHM(leg.onMin) + (Math.floor(leg.onMin / 1440)!== Math.floor(leg.depMin / 1440)? "": "");
 var remText = leg.reminders.map(function(r){ return fmtHM(leg.depMin - r);}).join("、");
 return '<li class="leg' + (leg.ride? " ride": "") + '"><span class="dot"></span><div>' +
-'<span class="train mono">' + (leg.ride? "ㄅ": "") + esc(leg.train) + "次</span>" + tags +
+'<span class="train mono">' + (leg.ride? "便": "") + esc(leg.train) + "次</span>" + tags +
 '<div class="route">' + esc(leg.dep) + " → " + esc(leg.arr) + "</div>" +
 '<div class="times mono">' + dayNote(depDate) + fmtHM(leg.depMin) + " 開 → " +
 dayNote(arrDate) + fmtHM(leg.arrMin) + " 到</div>" +

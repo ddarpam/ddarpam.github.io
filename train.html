@@ -189,7 +189,7 @@ leg.depTag = leg.contPrev? "換": (leg.dep_label === "站接"? "接": "出");
 leg.arrTag = leg.contNext? "換": (leg.arr_label === "站交"? "交": "入");
 }
 leg.title = leg.ride
-? "\u3010" + code + "\u3011ㄅ" + leg.train + "次 " + leg.dep + "→" + leg.arr
+? "\u3010" + code + "\u3011便" + leg.train + "次 " + leg.dep + "→" + leg.arr
 : "\u3010" + code + "\u3011" + leg.train + "次 " + leg.dep + "(" + leg.depTag + ")→" + leg.arr + "(" + leg.arrTag + ")";
 if (leg.contPrev) leg.reminders = [10];
 else {
@@ -227,7 +227,7 @@ if(leg.contPrev)tags+='<span class="tag">轉頭換端・接續</span>';
 var onText=leg.contPrev?"接續上班，不另報到":"上班 "+fmtHM(leg.onMin);
 var remText=leg.reminders.map(function(r){return fmtHM(leg.depMin-r);}).join("、");
 return '<li class="leg'+(leg.ride?" ride":"")+'"><span class="dot"></span><div>'+
-'<span class="train mono">'+(leg.ride?"ㄅ":"")+esc(norm(leg.train))+"次</span>"+tags+
+'<span class="train mono">'+(leg.ride?"便":"")+esc(norm(leg.train))+"次</span>"+tags+
 '<div class="route">'+esc(leg.dep)+" → "+esc(leg.arr)+"</div>"+
 '<div class="times mono">'+dayNote(depDate)+fmtHM(leg.depMin)+" 開 → "+dayNote(arrDate)+fmtHM(leg.arrMin)+" 到</div>"+
 '<div class="times">'+onText+" · 提醒 "+remText+"</div></div></li>";
