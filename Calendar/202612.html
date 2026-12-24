@@ -614,6 +614,8 @@ else if (code === "574") leg("2622").dep_time = "17.00";
 else if (code === "578") leg("2624").dep_time = "19.41";
 else if (code === "580") leg("2223").arr_time = "19.08";
 else if (code === "5R2") leg("2019").arr_time = "18.43";
+else if (code === "584"){ d.report = "8:00"; leg("7142").dep_time = "9.10"; leg("7142").arr_time = "10.52"; leg("7143").dep_time = "13.05"; leg("7143").arr_time = "14.28";}
+else if (code === "584AV"){ d.report = "7:40"; leg("7142").dep_time = "9.10"; leg("7142").arr_time = "10.52"; leg("7142B").dep_time = "11.09"; leg("7142B").arr_time = "11.48"; leg("7143A").dep_time = "12.12"; leg("7143A").arr_time = "12.49"; leg("7143").dep_time = "13.05"; leg("7143").arr_time = "14.28";}
 }
 function resolveDuty(code, date){
 var d = cloneDuty(code);
