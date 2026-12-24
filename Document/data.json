@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "id": "9",
+      "title": "E500型有火迴送",
+      "type": "公告",
+      "date": "2026-12-24",
+      "brief": "E500型有火迴送操作步驟：隔離ATP、警醒考克、無人裝置電路、限速備援等6項步驟。",
+      "summary": "1. 隔離 ATP、警醒考克（4支考克）\n2. 隔離無人裝置電路、暫停軔機、軔管測漏、ATP切斷開關（4個隔離開關）\n3. 限速備援隔離（如果沒隔離警報會叫）\n4. 保持 key on\n5. 此時無法出力（軔管測漏測試位會切斷出力）\n6. 自動司軔閥放重連位、單閥放運轉位",
+      "photo": "https://drive.google.com/thumbnail?id=1aXWNPI78vMiCIBim-D4M2srOe90cgTPE&sz=w1600",
+      "download": "https://drive.google.com/uc?export=download&id=1aXWNPI78vMiCIBim-D4M2srOe90cgTPE"
+    },
+    {
       "id": "7",
       "title": "116年初員工各類薪津作業時間",
       "type": "公告",
