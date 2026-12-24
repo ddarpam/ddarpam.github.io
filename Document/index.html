@@ -86,7 +86,7 @@ function renderArticle(id){
   html+='</div>';
   app.innerHTML=html;
   document.getElementById('share-btn').addEventListener('click',function(){
-    var url=new URL('../index2.html?doc='+encodeURIComponent(a.id),location.href).href;
+    var url=new URL('../index.html?doc='+encodeURIComponent(a.id),location.href).href;
     if(navigator.share){navigator.share({title:a.title,url:url}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){alert('連結已複製')})}
     else{prompt('複製這篇文章的連結',url)}
