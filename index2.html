@@ -69,7 +69,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","
 </nav>
 <main><iframe id="content" src="Calendar/202612.html" title="內容"></iframe></main>
 <script>
-var AVAILABLE=['202612'];
+var AVAILABLE=['202612','202701'];
 var now=new Date(), cur=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0');
 var target=AVAILABLE.includes(cur)?cur:AVAILABLE[AVAILABLE.length-1];
 var calSrc='Calendar/'+target+'.html';

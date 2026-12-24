@@ -855,7 +855,7 @@ var qEl = $("q"), resultsEl = $("results"), metaEl = $("results-meta");
 
 /* ---------- 年／月切換（每月一檔：YYYYMM.html） ---------- */
 /* 新增月份時：把該月 YYYYMM 加進 AVAILABLE_MONTHS，並同步更新每個月份檔與首頁 */
-var AVAILABLE_MONTHS = ["202612"];
+var AVAILABLE_MONTHS = ["202612", "202701"];
 function monthKey(y, m){ return "" + y + (m < 10? "0": "") + m;}
 var CURRENT_MONTH = monthKey(YEAR, MONTH);
 var mnYear = $("mn-year"), mnMonth = $("mn-month"), mnGo = $("mn-go");
