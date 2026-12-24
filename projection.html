@@ -46,7 +46,8 @@ input:focus{border-color:var(--focus);outline:none}
 border:2px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink)}
 .gbtn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;
-margin:12px 0 0;max-height:320px;overflow:auto}
+margin:12px 0 0}
+.people-meta{color:var(--muted);font-size:15.5px;margin:12px 0 0}
 .person{text-align:left;padding:10px 12px;min-height:56px;border-radius:12px;cursor:pointer;
 font-family:inherit;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink)}
 .person:hover{border-color:var(--focus)}
@@ -130,9 +131,10 @@ background:var(--teal-soft);color:var(--teal);vertical-align:2px;margin-left:6px
 </header>
 
 <section class="card">
-<label for="q">輸入姓名或員工代號，或點組別列出人員</label>
+<label for="q">姓名或員工代號</label>
 <input id="q" type="search" placeholder="請輸入姓名或員工代號" autocomplete="off">
 <div class="groups" id="groups"></div>
+<p class="people-meta" id="people-meta"></p>
 <div class="people" id="people"></div>
 </section>
 
@@ -323,14 +325,15 @@ function cellAt(cycleKey, offset, dateUTC){
 var selected = null, groupFilter = "", selectedDay = null;
 var $ = function(id){ return document.getElementById(id); };
 
-var GROUPS = ["A組","B組","C組","D組","E組","F組"];
+var GROUPS = ["","A組","B組","C組","D組","E組","F組"];
 GROUPS.forEach(function(g){
   var b = document.createElement("button");
-  b.className = "gbtn"; b.textContent = g; b.setAttribute("aria-pressed", "false");
+  b.className = "gbtn"; b.textContent = g || "全部";
+  b.setAttribute("aria-pressed", g === groupFilter ? "true" : "false");
   b.onclick = function(){
-    groupFilter = groupFilter === g ? "" : g;
-    Array.prototype.forEach.call($("groups").children, function(x){
-      x.setAttribute("aria-pressed", x.textContent === groupFilter);
+    groupFilter = g;
+    Array.prototype.forEach.call($("groups").children, function(x, i){
+      x.setAttribute("aria-pressed", GROUPS[i] === groupFilter ? "true" : "false");
     });
     renderPeople();
   };
@@ -339,11 +342,18 @@ GROUPS.forEach(function(g){
 function renderPeople(){
   var q = $("q").value.trim();
   var box = $("people"); box.innerHTML = "";
-  EMPLOYEES.filter(function(e){
+  if (!q && !groupFilter){
+    $("people-meta").textContent = "輸入姓名或代號查詢，或點組別列出整組人員。";
+    return;
+  }
+  var list = EMPLOYEES.filter(function(e){
     if (groupFilter && e.group !== groupFilter) return false;
     if (q && e.name.indexOf(q) < 0 && e.code.indexOf(q) < 0) return false;
     return true;
-  }).forEach(function(e){
+  });
+  $("people-meta").textContent = list.length
+    ? "找到 " + list.length + " 人，點名字查看他的推算班表：" : "";
+  list.forEach(function(e){
     var b = document.createElement("button");
     b.className = "person";
     b.setAttribute("aria-pressed", selected === e);
@@ -403,7 +413,6 @@ function render(){
     var nowD = new Date();
     selectedDay = (y === nowD.getFullYear() && m === nowD.getMonth() + 1) ? nowD.getDate() : 1;
   }
-  var leaves = [], duties = 0;
   for (var d = 1; d <= ndays; d++){
     var t = Date.UTC(y, m - 1, d), dow = new Date(t).getUTCDay();
     var val = cellAt(selected.cycle, selected.offset, t);
@@ -412,8 +421,6 @@ function render(){
               (hol ? " holiday" : "") +
               (val === "例假" ? " leave" : (val === "休" || val === "—") ? " rest" : "") +
               (t === todayUTC ? " today" : "");
-    if (val === "例假") leaves.push(d);
-    else if (val !== "休" && val !== "—") duties++;
     html += "<button type='button' class='" + cls + "' data-day='" + d + "'" +
             " aria-pressed='" + (d === selectedDay ? "true" : "false") + "'>" +
             "<span class='d'>" + d + (t === todayUTC ? " · 今天" : "") + "</span>" +
@@ -421,9 +428,6 @@ function render(){
             (hol ? "<span class='sub'>" + hol + "</span>" : "") + "</button>";
   }
   html += "</div>";
-  html += "<p class='summary'>" + y + " 年 " + m + " 月：<b>" + duties + " 個工作班</b>，" +
-          "例假 " + leaves.length + " 天（" +
-          leaves.map(function(d){ return m + "/" + d; }).join("、") + "）</p>";
   box.innerHTML = html;
   renderDetail(y, m);
 }
