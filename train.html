@@ -34,9 +34,11 @@ header.top h1{margin:0;font-size:clamp(28px,5.4vw,40px);font-weight:900}
 header.top p{margin:6px 0 0;color:var(--muted);font-size:16.5px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 .search-card{padding:16px}
+.search-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .search-box label{display:block;font-size:14.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
-#train{width:100%;min-height:52px;padding:12px 14px;font-size:19.5px;color:var(--ink);background:var(--surface2);border:2px solid var(--line);border-radius:12px;outline:none;font-family:inherit}
-#train:focus{border-color:var(--focus)}
+#train,#date{width:100%;min-height:52px;padding:12px 14px;font-size:19.5px;color:var(--ink);background:var(--surface2);border:2px solid var(--line);border-radius:12px;outline:none;font-family:inherit}
+#date{font-size:17.5px}
+#train:focus,#date:focus{border-color:var(--focus)}
 #go{width:100%;min-height:56px;margin-top:14px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;background:var(--teal);color:var(--teal-ink);font-size:18.5px;font-weight:900}
 #go:hover{background:var(--focus)}
 .no-result{padding:14px 4px 4px;color:var(--muted);font-size:16.5px}
@@ -67,8 +69,12 @@ footer{margin-top:18px;color:var(--muted);font-size:14px;text-align:center;line-
 <header class="top"><h1>車次司機員查詢</h1>
 <p>輸入車次，查詢開車的司機員</p></header>
 <section class="card search-card">
+<div class="search-fields">
+<div class="search-box"><label for="date">日期</label>
+<input id="date" type="date"></div>
 <div class="search-box"><label for="train">車次</label>
 <input id="train" type="search" inputmode="numeric" autocomplete="off" placeholder="例如：108"></div>
+</div>
 <button id="go">查詢</button>
 <div id="result"></div>
 </section>
@@ -260,16 +266,28 @@ return '<li class="leg'+(leg.ride?" ride":"")+'"><span class="dot"></span><div>'
 '<div class="times mono">'+dayNote(depDate)+fmtHM(leg.depMin)+" 開 → "+dayNote(arrDate)+fmtHM(leg.arrMin)+" 到</div>"+
 '<div class="times">'+onText+" · 提醒 "+remText+"</div></div></li>";
 }
+function dataRange(){
+var first=DATA.months[0],last=DATA.months[DATA.months.length-1];
+/* 資料末月最後一天的隔天（2/1）仍可查前一天開始的跨夜段 */
+return {start:new Date(first.year,first.month-1,1),
+end:addDays(new Date(last.year,last.month,0),1),first:first,last:last};
+}
+function fmtISO(d){var p=function(n){return (n<10?"0":"")+n;};
+return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function parseISO(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");
+return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+(function(){
+var r=dataRange(),el=document.getElementById('date');
+el.min=fmtISO(r.start);el.max=fmtISO(r.end);
+el.value=fmtISO(startOfDay(new Date()));
+})();
 function search(){
 var t=document.getElementById('train').value.trim().replace(/^\*/,"").toUpperCase();
 var out=document.getElementById('result');
-var today=startOfDay(new Date());
+var today=parseISO(document.getElementById('date').value)||startOfDay(new Date());
 if(!t){out.innerHTML='<div class="no-result">請輸入車次。</div>';return;}
-var first=DATA.months[0],last=DATA.months[DATA.months.length-1];
-var rangeStart=new Date(first.year,first.month-1,1);
-/* 資料末月最後一天的隔天（2/1）仍可查前一天開始的跨夜段 */
-var rangeEnd=addDays(new Date(last.year,last.month,0),1);
-if(today<rangeStart||today>rangeEnd){out.innerHTML='<div class="no-result">目前資料為 2026 年 12 月至 2027 年 1 月，今天不在資料月份內。</div>';return;}
+var r=dataRange();
+if(today<r.start||today>r.end){out.innerHTML='<div class="no-result">目前資料為 '+r.first.year+' 年 '+r.first.month+' 月至 '+r.last.year+' 年 '+r.last.month+' 月，所選日期不在資料月份內。</div>';return;}
 var hits=[];
 [today,addDays(today,-1)].forEach(function(startDate){
 var roster=rosterFor(startDate);if(!roster)return;
@@ -285,7 +303,7 @@ hits.push({emp:emp,code:code,leg:leg,startDate:startDate,duty:d});
 });
 });
 hits.sort(function(a,b){return (a.leg.ride-b.leg.ride)||((a.startDate.getTime()+a.leg.depMin*60000)-(b.startDate.getTime()+b.leg.depMin*60000));});
-if(!hits.length){out.innerHTML='<div class="no-result">今天查無 '+esc(t)+' 次的司機員資料。可能是該車次今天未開行、非彰化機務段擔當，或 G 組派班尚未更新。</div>';return;}
+if(!hits.length){out.innerHTML='<div class="no-result">'+md(today)+' 查無 '+esc(t)+' 次的司機員資料。可能是該車次當天未開行、非彰化機務段擔當，或 G 組派班尚未更新。</div>';return;}
 out.innerHTML=hits.map(function(h){
 var l=h.leg;
 return '<div class="card person-bar"><h2>'+esc(h.emp.name)+'</h2><span class="sub">'+esc(h.emp.code)+' · '+esc(h.emp.group)+'</span>'+
@@ -300,4 +318,6 @@ el.addEventListener('click',function(){el.querySelector('.itin').classList.toggl
 }
 document.getElementById('go').addEventListener('click',search);
 document.getElementById('train').addEventListener('keydown',function(e){if(e.key==='Enter')search();});
+document.getElementById('date').addEventListener('change',function(){
+if(document.getElementById('train').value.trim())search();});
 </script></body></html>
