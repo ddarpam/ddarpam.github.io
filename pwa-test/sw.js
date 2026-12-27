@@ -1,7 +1,7 @@
-// 彰化機務段 PWA service worker (test v3-20261227)
+// 彰化機務段 PWA service worker (test v4-20261227)
 // 策略：網頁與資料 network-first（有網路永遠最新，沒網路用快取）
 //       圖片/PDF/字型 stale-while-revalidate
-const VERSION = 'v3-20261227';
+const VERSION = 'v4-20261227';
 const CACHE = 'changji-' + VERSION;
 const CORE = [
   './',
@@ -73,7 +73,7 @@ self.addEventListener('fetch', (event) => {
   if (isPageOrData(url)) {
     // network-first：有網路拿最新並更新快取，沒網路用快取
     event.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put(req, copy));

@@ -114,6 +114,6 @@ fetch('data.json?t='+Date.now()).then(function(r){return r.json()}).then(functio
 }).catch(function(){renderList()});
 window.addEventListener('hashchange',route);
 </script><script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(function(){});}
 </script>
 </body></html>
