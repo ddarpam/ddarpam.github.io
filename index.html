@@ -1,8 +1,15 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="icons/icon-192.png">
 <title>彰化機務段</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d47a1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="彰機工具">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -10,89 +17,234 @@
 :root{
 --bg:#e9eff1; --surface:#ffffff; --surface2:#f2f6f7; --ink:#14272e; --muted:#5b7078;
 --line:#d3dee2; --teal:#0f4c5c; --teal-ink:#ffffff; --teal-soft:#dcebee;
---focus:#0f7d99; --shadow:0 10px 28px rgba(15,55,68,.10);
+--focus:#0f7d99; --shadow:0 10px 28px rgba(15,55,68,.10); --new:#d92d20;
 }
 @media (prefers-color-scheme: dark){
 :root{
 --bg:#0d1518; --surface:#162227; --surface2:#1b2a30; --ink:#e9f2f4; --muted:#9db4bb;
 --line:#2b3f46; --teal:#2b8aa6; --teal-ink:#ffffff; --teal-soft:#17333d;
---focus:#4fc3dc; --shadow:0 10px 28px rgba(0,0,0,.35);
+--focus:#4fc3dc; --shadow:0 10px 28px rgba(0,0,0,.35); --new:#f04438;
 }
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55}
-.topbar{display:flex;align-items:center;gap:14px;padding:20px 16px 14px;max-width:1120px;margin:0 auto}
-#menu-btn{width:52px;height:52px;flex:none;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
-#menu-btn:hover{border-color:var(--focus)}
-.topbar h1{margin:0;font-size:clamp(28px,5.4vw,40px);font-weight:900;letter-spacing:.01em}
-#content{width:100%;height:calc(100dvh - 100px);border:0;display:block}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px}
-.card h2{margin:0 0 6px;font-size:24px;font-weight:900}
-.card p{margin:0;color:var(--muted);font-size:16.5px}
-#overlay{position:fixed;inset:0;background:rgba(10,25,30,.45);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:30}
-#overlay.open{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,85vw);background:var(--surface);z-index:40;transform:translateX(-105%);transition:transform .25s ease;box-shadow:var(--shadow);padding:20px 16px;display:flex;flex-direction:column;gap:10px}
-#drawer.open{transform:translateX(0)}
-#drawer h2{margin:4px 4px 12px;font-size:20px;font-weight:900}
-.drawer-link{display:flex;align-items:center;gap:12px;padding:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);text-decoration:none;font-size:19px;font-weight:900}
-.drawer-link:hover{border-color:var(--focus);background:var(--teal-soft)}
-.drawer-link svg{flex:none;color:var(--teal)}
-#drawer-close{margin-top:auto;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-family:inherit;font-size:16.5px;font-weight:700;cursor:pointer}
-@media (prefers-reduced-motion: reduce){#drawer,#overlay{transition:none}}
+/* 首頁選單（全螢幕） */
+#home{min-height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:28px 18px calc(20px + env(safe-area-inset-bottom))}
+#home .brand{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 2px 26px}
+#home .brand img{width:56px;height:56px;border-radius:14px;box-shadow:var(--shadow)}
+#home h1{margin:0;font-size:clamp(30px,7vw,40px);font-weight:900;letter-spacing:.01em}
+.menu{display:flex;flex-direction:column;gap:14px}
+.menu-btn{position:relative;display:flex;align-items:center;gap:16px;width:100%;padding:22px 20px;border:1.5px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:22px;font-weight:900;text-align:left;text-decoration:none;cursor:pointer;box-shadow:var(--shadow)}
+.menu-btn:hover,.menu-btn:active{border-color:var(--focus);background:var(--teal-soft)}
+.menu-btn svg{flex:none;color:var(--teal)}
+.menu-btn .arrow{margin-left:auto;color:var(--muted);flex:none}
+.badge{display:none;margin-left:10px;padding:2px 10px;border-radius:999px;background:var(--new);color:#fff;font-size:13px;font-weight:900;letter-spacing:.06em;vertical-align:3px}
+.badge.show{display:inline-block}
+#install-btn{display:none;align-items:center;justify-content:center;gap:10px;margin-top:22px;padding:16px;border:1.5px solid var(--focus);border-radius:14px;background:var(--teal-soft);color:var(--ink);font-family:inherit;font-size:18px;font-weight:900;cursor:pointer}
+#pwa-status{margin:14px 4px 0;color:var(--muted);font-size:14.5px;text-align:center}
+#home .spacer{flex:1}
+/* 功能頁 */
+#view{display:none;flex-direction:column;height:100dvh}
+#view.open{display:flex}
+.viewbar{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:1120px;width:100%;margin:0 auto}
+#back-btn{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:8px 16px 8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:17px;font-weight:900;cursor:pointer;box-shadow:var(--shadow)}
+#back-btn:hover{border-color:var(--focus)}
+.viewbar h2{margin:0;font-size:22px;font-weight:900}
+#content{flex:1;width:100%;border:0;display:block}
+#update-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--teal);color:var(--teal-ink);padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);transition:transform .3s ease;z-index:60;pointer-events:none}
+#update-toast.show{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){#update-toast{transition:none}}
 </style></head><body>
-<header class="topbar">
-<button id="menu-btn" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer">
-<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-</button>
-<h1>彰化機務段</h1>
-</header>
-<div id="overlay"></div>
-<nav id="drawer" aria-label="主選單">
-<h2>選單</h2>
-<a class="drawer-link" href="Document/" data-src="Document/">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-公佈欄</a>
-<a class="drawer-link" id="link-calendar" href="Calendar/202612.html" data-src="Calendar/202612.html">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-工作班行事曆</a>
-<a class="drawer-link" href="projection.html" data-src="projection.html">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg>
-班表推算</a>
-<a class="drawer-link" href="train.html" data-src="train.html">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-車次司機查詢</a>
-<a class="drawer-link" href="https://webmail.railway.gov.tw/" target="_blank" rel="noopener">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-鐵路信箱</a>
-<button id="drawer-close">關閉</button>
-</nav>
-<main><iframe id="content" src="Calendar/202612.html" title="內容"></iframe></main>
+
+<section id="home" aria-label="主選單">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="">
+    <h1>彰化機務段</h1>
+  </div>
+  <nav class="menu">
+    <button class="menu-btn" type="button" data-open="bulletin">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+      <span>公佈欄<span class="badge" id="badge-bulletin">NEW</span></span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button class="menu-btn" type="button" data-open="calendar">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span>工作班行事曆<span class="badge" id="badge-calendar">NEW</span></span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button class="menu-btn" type="button" data-open="projection">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg>
+      <span>班表推算</span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button class="menu-btn" type="button" data-open="train">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>車次司機查詢</span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <a class="menu-btn" href="https://webmail.railway.gov.tw/" target="_blank" rel="noopener">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      <span>鐵路信箱</span>
+      <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a>
+  </nav>
+  <div class="spacer"></div>
+  <button id="install-btn" type="button">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+    安裝到桌面
+  </button>
+  <p id="pwa-status"></p>
+</section>
+
+<section id="view" aria-label="功能頁">
+  <header class="viewbar">
+    <button id="back-btn" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      選單
+    </button>
+    <h2 id="view-title"></h2>
+  </header>
+  <iframe id="content" title="內容"></iframe>
+</section>
+
+<div id="update-toast">已更新到最新版</div>
+
 <script>
 var AVAILABLE=['202612','202701'];
 var now=new Date(), cur=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0');
-var target=AVAILABLE.includes(cur)?cur:AVAILABLE[AVAILABLE.length-1];
-var calSrc='Calendar/'+target+'.html';
-var docId=new URLSearchParams(location.search).get('doc');
-document.getElementById('content').src=docId?('Document/#'+encodeURIComponent(docId)):calSrc;
-var calLink=document.getElementById('link-calendar');
-calLink.href=calSrc; calLink.setAttribute('data-src',calSrc);
-var drawer=document.getElementById('drawer'),overlay=document.getElementById('overlay'),btn=document.getElementById('menu-btn');
-function setOpen(open){
-drawer.classList.toggle('open',open);
-overlay.classList.toggle('open',open);
-btn.setAttribute('aria-expanded',open?'true':'false');
+var target=AVAILABLE.indexOf(cur)>=0?cur:AVAILABLE[AVAILABLE.length-1];
+var PAGES={
+  bulletin:{title:'公佈欄',src:'Document/'},
+  calendar:{title:'工作班行事曆',src:'Calendar/'+target+'.html'},
+  projection:{title:'班表推算',src:'projection.html'},
+  train:{title:'車次司機查詢',src:'train.html'}
+};
+// NEW 提示：檢查來源內容是否與上次看過的不同
+// NEW 只檢查公佈欄與工作班行事曆（2026-12-27 使用者決定）
+var CHECKS={
+  bulletin:'Document/data.json',
+  calendar:'Calendar/'+target+'.html'
+};
+var home=document.getElementById('home'), view=document.getElementById('view'),
+    frame=document.getElementById('content'), viewTitle=document.getElementById('view-title');
+var latestSig={};
+
+function hashText(s){
+  var h1=0x811c9dc5,h2=s.length;
+  for(var i=0;i<s.length;i++){h1^=s.charCodeAt(i);h1=Math.imul(h1,0x01000193);}
+  return (h1>>>0).toString(36)+'-'+h2;
 }
-btn.addEventListener('click',function(){setOpen(true);});
-overlay.addEventListener('click',function(){setOpen(false);});
-document.getElementById('drawer-close').addEventListener('click',function(){setOpen(false);});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});
-document.querySelectorAll('.drawer-link[data-src]').forEach(function(a){
-a.addEventListener('click',function(e){
-e.preventDefault();
-document.getElementById('content').src=a.getAttribute('data-src');
-setOpen(false);
+function seenKey(k){return 'changji-seen-'+k;}
+function checkUpdates(){
+  Object.keys(CHECKS).forEach(function(k){
+    fetch(CHECKS[k],{cache:'no-cache'}).then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      return r.text();
+    }).then(function(text){
+      var sig=hashText(text);
+      latestSig[k]=sig;
+      var seen=null;
+      try{seen=localStorage.getItem(seenKey(k));}catch(e){}
+      if(seen===null){
+        // 第一次使用：先記下目前版本，不顯示 NEW
+        try{localStorage.setItem(seenKey(k),sig);}catch(e){}
+      }else if(seen!==sig){
+        document.getElementById('badge-'+k).classList.add('show');
+      }
+    }).catch(function(){/* 離線時不檢查，維持原提示 */});
+  });
+}
+function markSeen(k){
+  if(latestSig[k]){
+    try{localStorage.setItem(seenKey(k),latestSig[k]);}catch(e){}
+  }
+  var b=document.getElementById('badge-'+k);
+  if(b)b.classList.remove('show');
+}
+function loadFrame(src){
+  // 用 replace 載入，避免 iframe 自己多加一筆歷史紀錄
+  try{frame.contentWindow.location.replace(src);}
+  catch(e){frame.src=src;}
+}
+function showMenu(){
+  view.classList.remove('open');
+  home.style.display='flex';
+  loadFrame('about:blank');
+  checkUpdates();
+}
+function openPage(k,srcOverride,push){
+  var p=PAGES[k]; if(!p)return;
+  viewTitle.textContent=p.title;
+  home.style.display='none';
+  view.classList.add('open');
+  // 進功能頁時加一筆歷史紀錄，Android 返回鍵才會先回首頁選單
+  if(push!==false){
+    try{history.pushState({changjiView:k},'',location.pathname+'#'+k);}catch(e){}
+  }
+  loadFrame(srcOverride||p.src);
+  markSeen(k);
+}
+document.querySelectorAll('[data-open]').forEach(function(b){
+  b.addEventListener('click',function(){openPage(b.getAttribute('data-open'));});
 });
+document.getElementById('back-btn').addEventListener('click',function(){
+  if(history.state&&history.state.changjiView){history.back();}
+  else{showMenu();}
 });
+window.addEventListener('popstate',function(e){
+  if(e.state&&e.state.changjiView&&PAGES[e.state.changjiView]){
+    openPage(e.state.changjiView,null,false);
+  }else{
+    showMenu();
+  }
+});
+// 公佈欄分享連結 index.html?doc=編號：直接開該篇文章，返回先回選單
+var docId=new URLSearchParams(location.search).get('doc');
+if(docId){
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  openPage('bulletin','Document/#'+encodeURIComponent(docId));
+}else if(location.hash&&PAGES[location.hash.slice(1)]){
+  var startKey=location.hash.slice(1);
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  openPage(startKey);
+}
+checkUpdates();
+
+// 安裝按鈕
+(function(){
+  var btn=document.getElementById('install-btn');
+  var status=document.getElementById('pwa-status');
+  var deferred=null;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(standalone){status.textContent='已安裝，離線可用';}
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();deferred=e;
+    if(!standalone)btn.style.display='flex';
+  });
+  btn.addEventListener('click',function(){
+    if(!deferred)return;
+    deferred.prompt();
+    deferred.userChoice.then(function(){deferred=null;btn.style.display='none';});
+  });
+  window.addEventListener('appinstalled',function(){
+    btn.style.display='none';status.textContent='已安裝，離線可用';
+  });
+  if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){
+    status.textContent='iPhone/iPad：點分享按鈕，選「加入主畫面」即可安裝';
+  }
+})();
+
+// Service worker：離線快取＋有新版自動套用
+if('serviceWorker' in navigator){
+  var hadController=!!navigator.serviceWorker.controller;
+  var reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadController||reloaded)return;reloaded=true;
+    document.getElementById('update-toast').classList.add('show');
+    setTimeout(function(){location.reload();},900);
+  });
+  navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(function(){});
+}
 </script>
 </body></html>
