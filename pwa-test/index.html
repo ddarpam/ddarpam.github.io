@@ -162,26 +162,53 @@ function markSeen(k){
   var b=document.getElementById('badge-'+k);
   if(b)b.classList.remove('show');
 }
-function openPage(k,srcOverride){
+function loadFrame(src){
+  // 用 replace 載入，避免 iframe 自己多加一筆歷史紀錄
+  try{frame.contentWindow.location.replace(src);}
+  catch(e){frame.src=src;}
+}
+function showMenu(){
+  view.classList.remove('open');
+  home.style.display='flex';
+  loadFrame('about:blank');
+  checkUpdates();
+}
+function openPage(k,srcOverride,push){
   var p=PAGES[k]; if(!p)return;
   viewTitle.textContent=p.title;
-  frame.src=srcOverride||p.src;
   home.style.display='none';
   view.classList.add('open');
+  // 進功能頁時加一筆歷史紀錄，Android 返回鍵才會先回首頁選單
+  if(push!==false){
+    try{history.pushState({changjiView:k},'',location.pathname+'#'+k);}catch(e){}
+  }
+  loadFrame(srcOverride||p.src);
   markSeen(k);
 }
 document.querySelectorAll('[data-open]').forEach(function(b){
   b.addEventListener('click',function(){openPage(b.getAttribute('data-open'));});
 });
 document.getElementById('back-btn').addEventListener('click',function(){
-  view.classList.remove('open');
-  home.style.display='flex';
-  frame.src='about:blank';
-  checkUpdates();
+  if(history.state&&history.state.changjiView){history.back();}
+  else{showMenu();}
 });
-// 公佈欄分享連結 index.html?doc=編號：直接開該篇文章
+window.addEventListener('popstate',function(e){
+  if(e.state&&e.state.changjiView&&PAGES[e.state.changjiView]){
+    openPage(e.state.changjiView,null,false);
+  }else{
+    showMenu();
+  }
+});
+// 公佈欄分享連結 index.html?doc=編號：直接開該篇文章，返回先回選單
 var docId=new URLSearchParams(location.search).get('doc');
-if(docId){openPage('bulletin','Document/#'+encodeURIComponent(docId));}
+if(docId){
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  openPage('bulletin','Document/#'+encodeURIComponent(docId));
+}else if(location.hash&&PAGES[location.hash.slice(1)]){
+  var startKey=location.hash.slice(1);
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  openPage(startKey);
+}
 checkUpdates();
 
 // 安裝按鈕
