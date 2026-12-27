@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
+<title>公佈欄</title><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0d47a1"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="彰機工具"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#e9eff1; --surface:#ffffff; --surface2:#f2f6f7; --ink:#14272e; --muted:#5b7078;
+--line:#d3dee2; --teal:#0f4c5c; --teal-ink:#ffffff; --teal-soft:#dcebee;
+--amber:#f6bf26; --focus:#0f7d99; --shadow:0 10px 28px rgba(15,55,68,.10);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0d1518; --surface:#162227; --surface2:#1b2a30; --ink:#e9f2f4; --muted:#9db4bb;
+--line:#2b3f46; --teal:#2b8aa6; --teal-ink:#ffffff; --teal-soft:#17333d;
+--amber:#f6bf26; --focus:#4fc3dc; --shadow:0 10px 28px rgba(0,0,0,.35);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+header.top{margin:6px 0 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#search-btn{width:52px;height:52px;flex:none;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+#search-btn:hover{border-color:var(--focus)}
+header.top h1{margin:0;font-size:clamp(28px,5.4vw,40px);font-weight:900}
+header.top p{margin:6px 0 0;color:var(--muted);font-size:16.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.item{display:block;padding:16px;margin-bottom:12px;text-decoration:none;color:inherit;cursor:pointer}
+.item:hover{border-color:var(--focus)}
+.item h2{margin:0;font-size:20px;font-weight:900}
+.meta{color:var(--muted);font-size:14.5px;margin-top:4px}
+.brief{margin-top:8px;font-size:16px;color:var(--ink)}
+.tag{display:inline-block;background:var(--teal-soft);color:var(--teal);border-radius:8px;padding:1px 8px;font-size:13.5px;font-weight:700;margin-right:6px}
+.search{width:100%;padding:14px 16px;margin-bottom:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:17px;box-shadow:var(--shadow)}
+.search:focus{outline:2px solid var(--focus);border-color:var(--focus)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:16.5px}
+.back{display:inline-block;margin-bottom:14px;color:var(--teal);font-weight:700;text-decoration:none;font-size:16px;cursor:pointer}
+.article{padding:20px 18px}
+.article h2{margin:0;font-size:26px;font-weight:900}
+.article-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#share-btn{width:52px;height:52px;flex:none;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+#share-btn:hover{border-color:var(--focus)}
+.summary{margin-top:14px;font-size:17px;white-space:pre-wrap}
+.article img.photo{width:100%;border-radius:12px;margin-top:16px;border:1px solid var(--line)}
+.dl{display:block;text-align:center;margin-top:18px;padding:14px;border-radius:14px;background:var(--teal);color:var(--teal-ink);font-size:18px;font-weight:900;text-decoration:none}
+.dl:hover{background:var(--focus)}
+footer{margin-top:22px;color:var(--muted);font-size:14px;text-align:center}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div><h1>公佈欄</h1><p>公文與公告</p></div><button id="search-btn" aria-label="搜尋" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></header>
+<input class="search" id="search" type="search" style="display:none" placeholder="輸入關鍵字搜尋主題" aria-label="搜尋主題">
+<div id="app"></div>
+<footer>文章與檔案保存半年</footer>
+</div>
+<script>
+var articles = [];
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmtDate(d){return d||''}
+var keyword='';
+function renderList(){
+  var app=document.getElementById('app');
+  var kw=keyword.trim().toLowerCase();
+  var list=kw?articles.filter(function(a){return (a.title+' '+(a.summary||'')).toLowerCase().indexOf(kw)>=0}):articles;
+  if(!list.length){app.innerHTML='<div class="card empty">'+(kw?'找不到符合的文章':'目前沒有公文')+'</div>';return}
+  app.innerHTML=list.map(function(a){
+    return '<a class="card item" href="#'+esc(a.id)+'">'
+      +'<h2>'+esc(a.title)+'</h2>'
+      +'<div class="meta"><span class="tag">'+esc(a.type||'檔案')+'</span>'+esc(fmtDate(a.date))+'</div></a>';
+  }).join('');
+}
+function renderArticle(id){
+  var a=articles.filter(function(x){return String(x.id)===String(id)})[0];
+  var app=document.getElementById('app');
+  if(!a){renderList();return}
+  var html='<a class="back" href="#">← 回列表</a><div class="card article">'
+    +'<div class="article-head"><h2>'+esc(a.title)+'</h2>'
+    +'<button id="share-btn" aria-label="分享這篇文章"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>'
+    +'<div class="meta"><span class="tag">'+esc(a.type||'檔案')+'</span>'+esc(fmtDate(a.date))+'</div>'
+    +'<div class="summary">'+esc(a.summary||'')+'</div>';
+  if(a.photo){html+='<img class="photo" src="'+esc(a.photo)+'" alt="">'}
+  if(a.download){html+='<a class="dl" href="'+esc(a.download)+'">下載檔案</a>'}
+  html+='</div>';
+  app.innerHTML=html;
+  document.getElementById('share-btn').addEventListener('click',function(){
+    var url=new URL('../index.html?doc='+encodeURIComponent(a.id),location.href).href;
+    if(navigator.share){navigator.share({title:a.title,url:url}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){alert('連結已複製')})}
+    else{prompt('複製這篇文章的連結',url)}
+  });
+  window.scrollTo(0,0);
+}
+var searchOpen=false;
+function route(){
+  var id=location.hash.replace('#','');
+  document.getElementById('search').style.display=(!id&&searchOpen)?'':'none';
+  document.getElementById('search-btn').style.display=id?'none':'';
+  if(id){renderArticle(decodeURIComponent(id))}else{renderList()}
+}
+document.getElementById('search-btn').addEventListener('click',function(){
+  searchOpen=!searchOpen;
+  this.setAttribute('aria-expanded',searchOpen?'true':'false');
+  var box=document.getElementById('search');
+  box.style.display=searchOpen?'':'none';
+  if(searchOpen){box.focus()}else{box.value='';keyword='';renderList()}
+});
+document.getElementById('search').addEventListener('input',function(e){keyword=e.target.value;renderList();});
+fetch('data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+  articles=(d.articles||[]).slice().sort(function(x,y){return String(y.date).localeCompare(String(x.date))});
+  route();
+}).catch(function(){renderList()});
+window.addEventListener('hashchange',route);
+</script><script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});}
+</script>
+</body></html>
