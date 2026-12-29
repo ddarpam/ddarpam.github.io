@@ -1,7 +1,7 @@
-// 彰化機務段 PWA service worker (test v10-20261229)
+// 彰化機務段 PWA service worker (test v11-20261229)
 // 策略：網頁與資料 network-first（有網路永遠最新，沒網路用快取）
 //       圖片/PDF/字型 stale-while-revalidate
-const VERSION = 'v10-20261229';
+const VERSION = 'v11-20261229';
 const CACHE = 'changji-' + VERSION;
 const CORE = [
   './',
