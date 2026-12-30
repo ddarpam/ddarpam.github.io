@@ -349,7 +349,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <div class="legend" id="legend">
 <span><i class="sw duty"></i>工作班</span>
 <span><i class="sw leave"></i>例假／休假／公假／照顧假／陪產假／病假</span>
-<span><i class="sw rest"></i>休／—（前一班第二天／休息）</span>
+<span><i class="sw rest"></i>—（前一班第二天／休息）</span>
 </div>
 </div>
 <div class="dow" aria-hidden="true">
@@ -445,6 +445,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <div class="changelog-date">2026/12/30</div>
 <ul>
 <li>更新G組的工作班內容</li>
+<li>A-F組第二天統一顯示—，修正施明昆12/11為519</li>
 </ul>
 </div>
 <div class="changelog-day">
@@ -1105,7 +1106,7 @@ $("legend").innerHTML = emp.group === "G組"
 '<span><i class="sw note"></i>註記</span>'
 : '<span><i class="sw duty"></i>工作班</span>' +
 '<span><i class="sw leave"></i>例假／休假／公假／照顧假／陪產假／病假</span>' +
-'<span><i class="sw rest"></i>休／—（前一班第二天／休息）</span>';
+'<span><i class="sw rest"></i>—（前一班第二天／休息）</span>';
 var firstDow = new Date(YEAR, MONTH - 1, 1).getDay(); /* 0=日 */
 var blanks = (firstDow + 6) % 7; /* 週一開頭 */
 var html = "";
@@ -1120,9 +1121,12 @@ var info = restDayInfo(emp, day);
 if (info.kind === "leave"){ cls += " leave"; code = "休假"; sub = "休假";}
 else {
 cls += " rest";
-if (info.kind === "second"){ code = cell; sub = info.prev.code + " 第二天";}
-else if (info.kind === "rest"){ code = cell; sub = "休息";}
-else { code = cell; sub = "前一班第二天";}
+/* 顯示統一：A–F組（含調車組）「休」是前一班第二天，格子顯示「—」；
+   G組「休」是休假（上面 leave 分支顯示「休假」），照原字不改。資料不改。 */
+var dispCell = (emp.group !== "G組" && cell === "休")? "—": cell;
+if (info.kind === "second"){ code = dispCell; sub = info.prev.code + " 第二天";}
+else if (info.kind === "rest"){ code = dispCell; sub = "休息";}
+else { code = dispCell; sub = "前一班第二天";}
 }
 }
 else if (!cell){
@@ -1204,9 +1208,11 @@ if (cell === "例假" || cell === "ƅĨ" || cell === "國例"){
 head += " " + displayCell(cell) + "</h3>";
 } else if (cell === "休" || cell === "—"){
 var info = restDayInfo(emp, day);
+/* 明細標題同格子：A–F組（含調車組）第二天「休」顯示「—」，G組不改。 */
+var dispCell = (emp.group !== "G組" && cell === "休")? "—": cell;
 if (info.kind === "second" && DUTIES[info.prev.code]){
 var prev = info.prev;
-head += " " + cell + "</h3>";
+head += " " + dispCell + "</h3>";
 var duty = resolveDuty(prev.code, dateOf(prev.startDay, 0));
 var legsToday = duty.legs.filter(function(l){
 var s = dateOf(prev.startDay, l.depMin), e = dateOf(prev.startDay, l.arrMin);
@@ -1219,13 +1225,13 @@ body += '<ul class="legs">' + legsToday.map(function(l){ return legHTML(l, prev.
 } else if (info.kind === "leave"){
 head += " 休假</h3>";
 } else if (info.kind === "rest"){
-head += " " + cell + "</h3>";
+head += " " + dispCell + "</h3>";
 body = '<p class="dsub">' + (info.prev
 ? "前一天 " + info.prev.code +
 " 是一天的工作班，當天已結束；這天不是前一班第二天，是"
 : "") + "休息日，不生成行事曆事件。</p>";
 } else {
-head += " " + cell + "</h3>";
+head += " " + dispCell + "</h3>";
 body = '<p class="dsub">前一工作班的第二天，本頁無該班車次資料。</p>';
 }
 } else if (!cell){
