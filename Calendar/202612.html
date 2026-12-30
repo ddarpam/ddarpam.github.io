@@ -349,7 +349,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <div class="legend" id="legend">
 <span><i class="sw duty"></i>工作班</span>
 <span><i class="sw leave"></i>例假／休假／公假／照顧假／陪產假／病假</span>
-<span><i class="sw rest"></i>—（前一班第二天／休息）</span>
+<span><i class="sw rest"></i>—（前一班第二天）</span>
 </div>
 </div>
 <div class="dow" aria-hidden="true">
@@ -505,7 +505,7 @@ d.legs = d.legs.slice(0,2).concat([
 ]);
 DUTIES["513V"] = d;
 })();
-/* 581AV：週三變班，報到提早 11:18，車次同 581 */
+/* 581AV：週三變班，上班提早 11:18，車次同 581 */
 (function(){
 var d = cloneDuty("581"); d.report = "11:18"; DUTIES["581AV"] = d;
 })();
@@ -1096,12 +1096,12 @@ var emp = selected;
 $("legend").innerHTML = emp.group === "G組"
 ? '<span><i class="sw duty"></i>工作班／日勤</span>' +
 '<span><i class="sw leave"></i>例假／休假／公假／照顧假／陪產假／病假</span>' +
-'<span><i class="sw rest"></i>休／—（前一班第二天／休息）</span>' +
+'<span><i class="sw rest"></i>休／—（前一班第二天）</span>' +
 '<span><i class="sw temp"></i>臨時班未定義</span>' +
 '<span><i class="sw note"></i>註記</span>'
 : '<span><i class="sw duty"></i>工作班</span>' +
 '<span><i class="sw leave"></i>例假／休假／公假／照顧假／陪產假／病假</span>' +
-'<span><i class="sw rest"></i>—（前一班第二天／休息）</span>';
+'<span><i class="sw rest"></i>—（前一班第二天）</span>';
 var firstDow = new Date(YEAR, MONTH - 1, 1).getDay(); /* 0=日 */
 var blanks = (firstDow + 6) % 7; /* 週一開頭 */
 var html = "";
@@ -1119,9 +1119,9 @@ cls += " rest";
 /* 顯示統一：A–F組（含調車組）「休」是前一班第二天，格子顯示「—」；
    G組「休」是休假（上面 leave 分支顯示「休假」），照原字不改。資料不改。 */
 var dispCell = (emp.group !== "G組" && cell === "休")? "—": cell;
-if (info.kind === "second"){ code = dispCell; sub = info.prev.code + " 第二天";}
-else if (info.kind === "rest"){ code = dispCell; sub = "休息";}
-else { code = dispCell; sub = "前一班第二天";}
+if (info.kind === "second"){ code = dispCell; sub = "";}
+else if (info.kind === "rest"){ code = dispCell; sub = "";}
+else { code = dispCell; sub = "";}
 }
 }
 else if (!cell){
@@ -1147,7 +1147,7 @@ cls += " note"; sub = "註記";
 else {
 code = displayCell(cell);
 var duty = DUTIES[normCell(cell)];
-sub = duty? "報到 " + duty.report: "";
+sub = duty? "上班 " + duty.report: "";
 if (cell === "541½V") sub += "（541AV 已取消）";
 }
 if (dow === 0 || dow === 6) cls += " we";
@@ -1179,7 +1179,7 @@ tags += '<span class="tag">' + leg.dep_label + "</span>";
 tags += '<span class="tag">' + leg.arr_label + "</span>";
 }
 if (leg.contPrev) tags += '<span class="tag">轉頭換端・接續</span>';
-var onText = leg.contPrev? "接續上班，不另報到"
+var onText = leg.contPrev? "接續上班"
 : "上班 " + fmtHM(leg.onMin) + (Math.floor(leg.onMin / 1440)!== Math.floor(leg.depMin / 1440)? "": "");
 var remText = leg.reminders.map(function(r){ return fmtHM(leg.depMin - r);}).join("、");
 return '<li class="leg' + (leg.ride? " ride": "") + '"><span class="dot"></span><div>' +
@@ -1258,7 +1258,7 @@ body = '<p class="notice">本頁沒有這個工作班的定義，只顯示代號
 var code = normCell(cell);
 var duty2 = resolveDuty(code, dateOf(day, 0));
 head += " " + code + " 工作班</h3>";
-body = '<p class="dsub">報到 <span class="mono">' + duty2.report + "</span> · 共 " +
+body = '<p class="dsub">上班 <span class="mono">' + duty2.report + "</span> · 共 " +
 duty2.legs.length + " 段" +
 (cell === "541½V"? " · 輪班表寫 541AV，已取消，實際跑 541": "") + "</p>" +
 '<ul class="legs">' + duty2.legs.map(function(l){ return legHTML(l, day);}).join("") + "</ul>";
