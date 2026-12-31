@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "id": "38",
+      "title": "WebMA機務運轉系統新增「數位班表」功能（線上數位班表試辦推廣）",
+      "type": "公文",
+      "date": "2026-12-31",
+      "brief": "鐵機行字第1150049746號（115/12/29）：WebMA機務運轉系統新增「線上數位班表」，司機員以員工AD帳號密碼登入 https://lss.trc.com.tw/login 查詢團體／個人班表；QR Code張貼於值班台。僅收到第1頁（共2頁），缺第2頁與附件QR Code。",
+      "summary": "一、為推動本公司司機員勤務管理數位化，提升班表資訊傳遞效率及勤務管理效能，機務處已完成WebMA機務運轉系統外部網域（LSS）之建置，並新增「線上數位班表」功能，供司機員及相關管理人員查詢團體班表及個人班表。\n二、請各機務段自文到日起辦理數位班表功能之試辦及推廣作業，並鼓勵所屬司機員踴躍使用；為利試辦及推廣作業順利進行，機務處提供系統登入網址（https://lss.trc.com.tw/login）及QR Code（如附件1），使用者憑本公司員工AD帳號及密碼登入系統，請各段轉知所屬人員並加強宣導。\n三、為蒐集司機員對數位班表之使用回饋及未來功能優化需求，請各機務段將本案調查問卷之QR Code宣導（如附件2）……（第1頁至此，後續在第2頁，尚未收到）",
+      "photo": "https://drive.google.com/thumbnail?id=1Ln_1lR6w5S7Z62PTpLyzXrtCv8k1i9N4&sz=w1600",
+      "download": "https://drive.google.com/uc?export=download&id=1Ln_1lR6w5S7Z62PTpLyzXrtCv8k1i9N4"
+    },
+    {
       "id": "30",
       "title": "潮州基地＝潮州（出入庫車次表）（2026.12.29起）",
       "type": "公告",
