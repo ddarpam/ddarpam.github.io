@@ -1,7 +1,7 @@
-// 彰化機務段 PWA service worker (test v15-20261230)
+// 彰化機務段 PWA service worker (test v16-20261231)
 // 策略：網頁與資料 network-first（有網路永遠最新，沒網路用快取）
 //       圖片/PDF/字型 stale-while-revalidate
-const VERSION = 'v15-20261230';
+const VERSION = 'v16-20261231';
 const CACHE = 'changji-' + VERSION;
 const CORE = [
   './',
@@ -69,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 其他跨站請求（Drive 附件、LINE、表單、鐵路信箱）不攔截
+  // 其他跨站請求（Drive 附件、LINE、表單、鐵路信箱、請假系統）不攔截
   if (url.origin !== self.location.origin) return;
 
   if (isPageOrData(url)) {
