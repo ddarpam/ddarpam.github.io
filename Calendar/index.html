@@ -340,6 +340,37 @@ body{background:#fff}
 .corr-actions{align-items:stretch}
 .corr-actions button{height:56px;min-height:56px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #corr-download-day{height:56px}
+
+/* 提醒自訂 */
+#rem-toggle{width:100%;min-height:48px;margin-top:14px;padding:11px 20px;border-radius:12px;cursor:pointer;font-family:inherit;background:var(--surface);color:var(--teal);border:2px solid var(--teal);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px}
+#rem-toggle[aria-expanded="true"]{background:var(--teal);color:var(--teal-ink)}
+#rem-toggle .rem-chev{transition:transform .25s}
+#rem-toggle[aria-expanded="true"] .rem-chev{transform:rotate(180deg)}
+.reminder-card{padding:16px 18px;margin-top:10px}
+.reminder-card[hidden]{display:none}
+.reminder-card h3{margin:0 0 4px}
+.rem-note{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+.rem-group{border-top:1px solid var(--line);padding:12px 0}
+.rem-group:first-of-type{border-top:0}
+.rem-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rem-title{font-weight:900;font-size:16.5px}
+.rem-status{color:var(--muted);font-size:15px}
+.rem-status b{color:var(--teal)}
+.rem-btn{min-height:40px;padding:7px 16px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--teal);background:var(--surface);color:var(--teal)}
+.rem-btn:hover{background:var(--teal-soft)}
+.rem-btn.restore{border-color:var(--line);color:var(--muted)}
+.rem-edit{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rem-chips{display:flex;gap:8px;flex-wrap:wrap}
+.rem-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 8px 7px 14px;border-radius:999px;background:var(--teal-soft);color:var(--ink);font-weight:700;font-size:15px}
+.rem-chip button{border:0;background:var(--surface);color:var(--weekend);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:15px;font-weight:900;line-height:1;padding:0}
+.rem-input{width:110px;min-height:44px;padding:9px 12px;font-size:16.5px;color:var(--ink);background:var(--surface2);border:2px solid var(--line);border-radius:10px;outline:none;font-family:inherit}
+.rem-input:focus{border-color:var(--focus)}
+.rem-add{min-height:44px;padding:9px 18px;border:0;border-radius:10px;cursor:pointer;font-family:inherit;background:var(--teal);color:var(--teal-ink);font-size:15.5px;font-weight:900}
+.rem-add:disabled{background:var(--rest);color:var(--rest-ink);cursor:not-allowed}
+.rem-unit{color:var(--muted);font-size:15px}
+#rem-msg{margin:8px 0 0;font-weight:600;color:var(--weekend)}
+#rem-msg:empty{display:none}
+@media print{#rem-toggle,.reminder-card{display:none}}
 </style>
 </head>
 <body>
@@ -370,6 +401,14 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 </div>
 <p class="results-meta" id="results-meta">輸入姓名或代號查詢，或點組別列出整組人員。</p>
 <div class="results" id="results"></div>
+</section>
+
+<button type="button" id="rem-toggle" aria-expanded="false" aria-controls="reminder-card">提醒設定<svg class="rem-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+<section class="card reminder-card" id="reminder-card" aria-label="提醒設定" hidden>
+<h3>提醒設定</h3>
+<p class="rem-note">可自訂日曆提醒時間 (0-1440 分鐘，最多5個)</p>
+<div id="rem-groups"></div>
+<p id="rem-msg" aria-live="polite"></p>
 </section>
 
 <section class="card person-bar" id="person-bar" aria-label="已選擇的人員" hidden>
@@ -972,6 +1011,38 @@ else if (code === "5R2") leg("2019").arr_time = "18.43";
 else if (code === "584"){ d.report = "8:00"; leg("7142").dep_time = "9.10"; leg("7142").arr_time = "10.52"; leg("7143").dep_time = "13.05"; leg("7143").arr_time = "14.28";}
 else if (code === "584AV"){ d.report = "7:40"; leg("7142").dep_time = "9.10"; leg("7142").arr_time = "10.52"; leg("7142B").dep_time = "11.09"; leg("7142B").arr_time = "11.48"; leg("7143A").dep_time = "12.12"; leg("7143A").arr_time = "12.49"; leg("7143").dep_time = "13.05"; leg("7143").arr_time = "14.28";}
 }
+/* ---------- 提醒自訂設定 ----------
+   三組：firstOn 第一段上班前（日勤共用）、departure 出發前、laterOn 後續段落上班前。
+   值為 null = 沒自訂（照預設）；陣列 = 自訂分鐘數（取代該組預設）。 */
+var REMINDER_KEY = "workshift-reminder-settings-v1";
+function remValidList(v){
+if (!Array.isArray(v) || !v.length) return null;
+var out = [];
+v.forEach(function(x){
+x = Math.round(+x);
+if (isFinite(x) && x >= 0 && x <= 1440 && out.indexOf(x) === -1) out.push(x);
+});
+return out.length? out.sort(function(a, b){ return b - a;}).slice(0, 5): null;
+}
+var _remSettings = null;
+function reminderSettings(){
+if (_remSettings) return _remSettings;
+var s = { firstOn: null, departure: null, laterOn: null};
+try {
+var raw = (typeof localStorage !== "undefined") && localStorage.getItem(REMINDER_KEY);
+if (raw){ var p = JSON.parse(raw);
+s.firstOn = remValidList(p.firstOn);
+s.departure = remValidList(p.departure);
+s.laterOn = remValidList(p.laterOn);
+}
+} catch (e) {}
+_remSettings = s;
+return s;
+}
+function reminderSettingsSave(s){
+_remSettings = s;
+try { if (typeof localStorage !== "undefined") localStorage.setItem(REMINDER_KEY, JSON.stringify(s)); } catch (e) {}
+}
 function resolveDuty(code, date){
 var d = cloneDuty(code);
 if (date >= NEW_TABLE_FROM) applyNewTable(d, code);
@@ -1013,11 +1084,16 @@ leg.arrTag = leg.contNext? "換": (leg.arr_label === "站交"? "交": "入");
 leg.title = leg.ride
 ? "\u3010" + code + "\u3011便" + leg.train + "次 " + leg.dep + "→" + leg.arr
 : "\u3010" + code + "\u3011" + leg.train + "次 " + leg.dep + "(" + leg.depTag + ")→" + leg.arr + "(" + leg.arrTag + ")";
-if (leg.contPrev) leg.reminders = [10];
+if (leg.contPrev) leg.reminders = [10]; /* 接續段落固定出發前10 */
 else {
 var onBefore = leg.depMin - leg.onMin;
 var second = (leg.ride || leg.dep_label === "站接")? 20: 10;
-leg.reminders = (i === 0? [onBefore + 30, second]: [onBefore + 10, second])
+var rs = reminderSettings();
+var onCustom = (i === 0? rs.firstOn: rs.laterOn);
+var onList = onCustom? onCustom.map(function(v){ return onBefore + v;})
+: [onBefore + (i === 0? 30: 10)];
+var depList = rs.departure? rs.departure.slice(): [second];
+leg.reminders = onList.concat(depList)
 .filter(function(v, idx, a){ return a.indexOf(v) === idx;})
 .sort(function(a, b){ return b - a;});
 }
@@ -1110,7 +1186,7 @@ var dd = parseDayDuty(cell);
 if (dd){
 events.push({ title: "【日勤】" + fmtHM(dd.start) + "–" + fmtHM(dd.end),
 allday: false, day: day, start: dateOf(day, dd.start), end: dateOf(day, dd.end),
-reminders: [30], kind: "dayduty",
+reminders: (reminderSettings().firstOn || [30]).slice(), kind: "dayduty",
 desc: "日勤（日班）" + fmtHM(dd.start) + " 上班，" +
 fmtHM(dd.start + 240) + "–" + fmtHM(dd.start + 270) + " 休息，" +
 fmtHM(dd.end) + " 下班。"});
@@ -1527,7 +1603,7 @@ head += " " + (cell === "日勤" || cell === "日班"? cell: cell + " 日勤") +
 body = '<p class="dsub">日勤（日班）<span class="mono">' + fmtHM(dd.start) +
 " 上班，" + fmtHM(dd.start + 240) + "–" + fmtHM(dd.start + 270) + " 休息，" +
 fmtHM(dd.end) + " 下班</span> · 提醒 " +
-fmtHM(dd.start - 60) + "、" + fmtHM(dd.start - 30) + "</p>";
+(reminderSettings().firstOn || [30]).map(function(v){ return fmtHM(dd.start - v);}).join("、") + "</p>";
 } else if (cell === "退休"){
 head += " 退休</h3>";
 } else if (isTemp(cell)){
@@ -1556,6 +1632,95 @@ if (typeof syncCorrectionPanel === "function") syncCorrectionPanel();
 }
 
 
+
+/* ---------- 提醒設定面板 ---------- */
+var REM_GROUPS = [
+{ key: "firstOn", title: "第一段上班前", defText: "預設：上班前 30 分鐘"},
+{ key: "departure", title: "出發前", defText: "預設：站接／便乘出發前 20 分鐘、出庫出發前 10 分鐘"},
+{ key: "laterOn", title: "後續段落上班前", defText: "預設：上班前 10 分鐘"}
+];
+var remEditing = {};
+function remRender(){
+var s = reminderSettings();
+$("rem-groups").innerHTML = REM_GROUPS.map(function(g){
+var custom = s[g.key];
+var editing = remEditing[g.key] || !!custom;
+var status = custom
+? '自訂：<b>' + custom.map(function(v){ return v + " 分鐘前";}).join("、") + "</b>"
+: g.defText;
+var head = '<div class="rem-head"><span class="rem-title">' + g.title + '</span>' +
+'<span class="rem-status">' + status + "</span>" +
+(editing
+? '<button type="button" class="rem-btn restore" data-rem-restore="' + g.key + '">還原預設</button>'
+: '<button type="button" class="rem-btn" data-rem-custom="' + g.key + '">自訂</button>') +
+"</div>";
+var edit = "";
+if (editing){
+var chips = (custom || []).map(function(v){
+return '<span class="rem-chip">' + v + ' 分鐘前<button type="button" data-rem-del="' + g.key + ":" + v + '" aria-label="刪除 ' + v + ' 分鐘前提醒">×</button></span>';
+}).join("");
+var full = custom && custom.length >= 5;
+edit = '<div class="rem-edit"><div class="rem-chips">' + chips + "</div>" +
+'<input type="number" class="rem-input" id="rem-input-' + g.key + '" min="0" max="1440" step="1" inputmode="numeric" placeholder="分鐘" aria-label="' + g.title + '提醒分鐘數"' + (full? " disabled": "") + ">" +
+'<span class="rem-unit">分鐘前</span>' +
+'<button type="button" class="rem-add" data-rem-add="' + g.key + '"' + (full? " disabled": "") + ">新增</button>" +
+(full? '<span class="rem-unit">最多 5 個</span>': "") +
+"</div>";
+}
+return '<div class="rem-group">' + head + edit + "</div>";
+}).join("");
+}
+function remChanged(){
+remRender();
+if (selected) renderDetail(); /* 明細提醒時間跟著變；ICS 下載當下生成，自動套用 */
+}
+$("rem-toggle").addEventListener("click", function(){
+var card = $("reminder-card");
+var open = card.hidden;
+card.hidden = !open;
+this.setAttribute("aria-expanded", open? "true": "false");
+if (open) remRender();
+});
+$("rem-groups").addEventListener("click", function(e){
+var btn = e.target.closest("button"); if (!btn) return;
+var s = reminderSettings(), msg = $("rem-msg");
+if (btn.hasAttribute("data-rem-custom")){
+remEditing[btn.getAttribute("data-rem-custom")] = true;
+msg.textContent = ""; remRender();
+var inp = $("rem-input-" + btn.getAttribute("data-rem-custom"));
+if (inp) inp.focus();
+} else if (btn.hasAttribute("data-rem-restore")){
+var k = btn.getAttribute("data-rem-restore");
+s[k] = null; remEditing[k] = false;
+reminderSettingsSave(s); msg.textContent = ""; remChanged();
+} else if (btn.hasAttribute("data-rem-del")){
+var parts = btn.getAttribute("data-rem-del").split(":");
+var list = (s[parts[0]] || []).filter(function(v){ return v !== +parts[1];});
+s[parts[0]] = list.length? list: null; /* 全部刪掉回到預設 */
+reminderSettingsSave(s); msg.textContent = ""; remChanged();
+} else if (btn.hasAttribute("data-rem-add")){
+var key = btn.getAttribute("data-rem-add");
+var input = $("rem-input-" + key);
+var v = Math.round(+input.value);
+if (input.value.trim() === "" || !isFinite(v) || v < 0 || v > 1440){
+msg.textContent = "請輸入 0–1440 之間的分鐘數。"; input.focus(); return;
+}
+var cur = s[key] || [];
+if (cur.indexOf(v) !== -1){ msg.textContent = v + " 分鐘前已經有了。"; return; }
+if (cur.length >= 5){ msg.textContent = "每組最多 5 個提醒。"; return; }
+s[key] = remValidList(cur.concat([v]));
+reminderSettingsSave(s); msg.textContent = ""; remChanged();
+var inp2 = $("rem-input-" + key);
+if (inp2 && !inp2.disabled) inp2.focus();
+}
+});
+$("rem-groups").addEventListener("keydown", function(e){
+if (e.key !== "Enter") return;
+var input = e.target.closest(".rem-input"); if (!input) return;
+e.preventDefault();
+var addBtn = $("rem-groups").querySelector('[data-rem-add="' + input.id.replace("rem-input-", "") + '"]');
+if (addBtn && !addBtn.disabled) addBtn.click();
+});
 
 /* ---------- 個人修正面板 ---------- */
 var corrPanelOpen = false;
