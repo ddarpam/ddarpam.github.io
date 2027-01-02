@@ -335,6 +335,11 @@ body{background:#fff}
 .corr-actions button[disabled]{opacity:.5;cursor:not-allowed}
 #corr-msg{margin:0;font-weight:600}
 .corr-orig{color:var(--muted,#666)}
+
+#corr-save[hidden],#corr-restore[hidden]{display:none}
+.corr-actions{align-items:stretch}
+.corr-actions button{height:56px;min-height:56px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+#corr-download-day{height:56px}
 </style>
 </head>
 <body>
@@ -416,7 +421,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 </div>
 <div class="corr-actions">
 <button type="button" id="corr-download-day" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>下載當日ICS</button>
-<button type="button" id="corr-restore" hidden>還原正式資料</button>
+<button type="button" id="corr-restore" hidden>還原資料</button>
 <button type="button" id="corr-save">送出修正</button>
 </div>
 <p id="corr-msg" aria-live="polite"></p>
@@ -1611,8 +1616,10 @@ function syncCorrectionPanel(){
   $("corr-orig").textContent = "正式資料：" + (orig || "（空白）") +
     (corrIsCorrected(emp, day) ? "；目前個人修正為：" + (cur || "（空白）") : "");
   if (document.activeElement !== $("corr-value")) $("corr-value").value = cur;
-  $("corr-restore").hidden = !corrIsCorrected(emp, day);
-  $("corr-download-day").hidden = !corrIsCorrected(emp, day);
+  var corrected = corrIsCorrected(emp, day);
+  $("corr-restore").hidden = !corrected;
+  $("corr-save").hidden = corrected;
+  $("corr-download-day").hidden = !corrected;
 }
 $("corr-toggle").addEventListener("click", function(){
   corrPanelOpen = !corrPanelOpen;
@@ -1661,7 +1668,7 @@ $("corr-download-day").addEventListener("click", function(){
      避免下載到未套用、或繞過修正通知。 */
   var chk = corrValidate($("corr-value").value);
   if (!chk.ok || chk.value !== emp.days[day - 1]){
-    msg.textContent = "輸入框的修改還沒送出，請先按「送出修正」，再下載當日 ICS。";
+    msg.textContent = "輸入框內容跟已送出的修正不同，請先按「還原資料」再重新修正，或改回已送出的內容後再下載當日 ICS。";
     return;
   }
   var events = eventsForDay(emp, day);
