@@ -296,7 +296,7 @@ if (leg.contPrev) leg.reminders = [10];
 else {
 var onBefore = leg.depMin - leg.onMin;
 var second = (leg.ride || leg.dep_label === "站接")? 20: 10;
-leg.reminders = (i === 0? [onBefore + 60, onBefore + 30, second]: [onBefore + 10, second])
+leg.reminders = (i === 0? [onBefore + 30, second]: [onBefore + 10, second])
 .filter(function(v, idx, a){ return a.indexOf(v) === idx;})
 .sort(function(a, b){ return b - a;});
 }

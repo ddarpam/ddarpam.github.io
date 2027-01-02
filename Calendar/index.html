@@ -1017,7 +1017,7 @@ if (leg.contPrev) leg.reminders = [10];
 else {
 var onBefore = leg.depMin - leg.onMin;
 var second = (leg.ride || leg.dep_label === "站接")? 20: 10;
-leg.reminders = (i === 0? [onBefore + 60, onBefore + 30, second]: [onBefore + 10, second])
+leg.reminders = (i === 0? [onBefore + 30, second]: [onBefore + 10, second])
 .filter(function(v, idx, a){ return a.indexOf(v) === idx;})
 .sort(function(a, b){ return b - a;});
 }
@@ -1110,7 +1110,7 @@ var dd = parseDayDuty(cell);
 if (dd){
 events.push({ title: "【日勤】" + fmtHM(dd.start) + "–" + fmtHM(dd.end),
 allday: false, day: day, start: dateOf(day, dd.start), end: dateOf(day, dd.end),
-reminders: [60, 30], kind: "dayduty",
+reminders: [30], kind: "dayduty",
 desc: "日勤（日班）" + fmtHM(dd.start) + " 上班，" +
 fmtHM(dd.start + 240) + "–" + fmtHM(dd.start + 270) + " 休息，" +
 fmtHM(dd.end) + " 下班。"});
