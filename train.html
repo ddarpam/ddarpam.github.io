@@ -182,7 +182,7 @@ m["553V"]=cloneDuty("553");
 m["513V"]=d;})();
 (function(){var d=cloneDuty("581");d.report="11:18";m["581AV"]=d;})();
 m["545"]={duty:"545",report:"8:00",legs:[
-{train:"2012",ride:false,dep:"彰化",dep_time:"9.03",dep_day:0,dep_label:"出庫",arr:"三義",arr_time:"9.59",arr_day:0,arr_label:"站交"},
+{train:"2012",ride:false,dep:"彰化",dep_time:"9.03",dep_day:0,dep_label:"出庫",arr:"三義",arr_time:"9.59",arr_day:0,arr_label:"站交",note:"接2004B次 8:40到；提早上班"},
 {train:"2011",ride:false,dep:"三義",dep_time:"10.25",dep_day:0,dep_label:"站接",arr:"彰化",arr_time:"11.18",arr_day:0,arr_label:"入庫"}]};
 return m;
 }
@@ -349,7 +349,7 @@ return '<li class="leg'+(leg.ride?" ride":"")+'"><span class="dot"></span><div>'
 '<span class="train mono">'+(leg.ride?"便":"")+esc(norm(leg.train))+"次</span>"+tags+
 '<div class="route">'+esc(leg.dep)+" → "+esc(leg.arr)+"</div>"+
 '<div class="times mono">'+dayNote(depDate)+fmtHM(leg.depMin)+" 開 → "+dayNote(arrDate)+fmtHM(leg.arrMin)+" 到</div>"+
-'<div class="times">'+onText+" · 提醒 "+remText+"</div></div></li>";
+'<div class="times">'+onText+" · 提醒 "+remText+"</div>"+(leg.note?'<div class="times" style="color:var(--teal);font-weight:700">'+esc(leg.note)+"</div>":"")+"</div></li>";
 }
 function dataRange(){
 var first=DATA.months[0],last=DATA.months[DATA.months.length-1];

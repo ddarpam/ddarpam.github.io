@@ -614,6 +614,7 @@ function legHTML(leg, dutyStartUTC){
     '<div class="times mono">' + dayNote(depUTC) + fmtHM(leg.depMin) + " 開 → " +
     dayNote(arrUTC) + fmtHM(leg.arrMin) + " 到</div>" +
     '<div class="times">' + onText + " · 提醒 " + remText + "</div>" +
+    (leg.note ? '<div class="times" style="color:var(--teal);font-weight:700">' + leg.note + "</div>" : "") +
     "</div></li>";
 }
 
