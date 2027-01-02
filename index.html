@@ -59,7 +59,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","
 
 <section id="home" aria-label="主選單">
   <div class="brand">
-    <img src="icons/icon-192.png" alt="">
+    <img src="icons/icon-192.png" alt="" onerror="this.style.display='none'">
     <h1>彰化機務段</h1>
   </div>
   <nav class="menu">
@@ -116,51 +116,49 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","
 <div id="update-toast">已更新到最新版</div>
 
 <script>
-var AVAILABLE=['202612','202701'];
-var now=new Date(), cur=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0');
-var target=AVAILABLE.indexOf(cur)>=0?cur:AVAILABLE[AVAILABLE.length-1];
+// Supabase 測試版：NEW 改比對資料庫 updated_at（公佈欄／工作班行事曆）
+var SB_URL='https://tcudiakzlcgewjedbsxg.supabase.co';
+var SB_KEY='sb_publishable_KrQyF_OgRw3pS3LxsEiRKA_hWiE_ip4';
 var PAGES={
-  bulletin:{title:'公佈欄',src:'Document/'},
-  calendar:{title:'工作班行事曆',src:'Calendar/'+target+'.html'},
+  bulletin:{title:'公佈欄',src:'Document/index.html'},
+  calendar:{title:'工作班行事曆',src:'Calendar/index.html'},
   projection:{title:'班表推算',src:'projection.html'},
   train:{title:'車次司機查詢',src:'train.html'}
 };
-// NEW 提示：檢查來源內容是否與上次看過的不同
 // NEW 只檢查公佈欄與工作班行事曆（2026-12-27 使用者決定）
 var CHECKS={
-  bulletin:'Document/data.json',
-  calendar:'Calendar/'+target+'.html'
+  bulletin:SB_URL+'/rest/v1/bulletin_articles?select=updated_at&order=updated_at.desc&limit=1',
+  calendar:SB_URL+'/rest/v1/months?select=updated_at&is_published=eq.true&order=updated_at.desc&limit=1'
 };
 var home=document.getElementById('home'), view=document.getElementById('view'),
     frame=document.getElementById('content'), viewTitle=document.getElementById('view-title');
 var latestSig={};
+var opened={};
 
-function hashText(s){
-  var h1=0x811c9dc5,h2=s.length;
-  for(var i=0;i<s.length;i++){h1^=s.charCodeAt(i);h1=Math.imul(h1,0x01000193);}
-  return (h1>>>0).toString(36)+'-'+h2;
-}
-function seenKey(k){return 'changji-seen-'+k;}
+function seenKey(k){return 'changji-seen2-'+k;}
 function checkUpdates(){
   Object.keys(CHECKS).forEach(function(k){
-    fetch(CHECKS[k],{cache:'no-cache'}).then(function(r){
+    fetch(CHECKS[k],{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(function(r){
       if(!r.ok)throw new Error(r.status);
-      return r.text();
-    }).then(function(text){
-      var sig=hashText(text);
+      return r.json();
+    }).then(function(rows){
+      if(!rows||!rows.length||!rows[0].updated_at)return;
+      var sig=String(rows[0].updated_at);
       latestSig[k]=sig;
       var seen=null;
       try{seen=localStorage.getItem(seenKey(k));}catch(e){}
-      if(seen===null){
-        // 第一次使用：先記下目前版本，不顯示 NEW
+      if(seen===null||opened[k]){
+        // 第一次使用先記基準不亮；已點進去看過也記為已看
         try{localStorage.setItem(seenKey(k),sig);}catch(e){}
+        document.getElementById('badge-'+k).classList.remove('show');
       }else if(seen!==sig){
         document.getElementById('badge-'+k).classList.add('show');
       }
-    }).catch(function(){/* 離線時不檢查，維持原提示 */});
+    }).catch(function(){/* 讀取失敗不亮 NEW、不擋選單 */});
   });
 }
 function markSeen(k){
+  opened[k]=true;
   if(latestSig[k]){
     try{localStorage.setItem(seenKey(k),latestSig[k]);}catch(e){}
   }
@@ -208,7 +206,7 @@ window.addEventListener('popstate',function(e){
 var docId=new URLSearchParams(location.search).get('doc');
 if(docId){
   try{history.replaceState(null,'',location.pathname);}catch(e){}
-  openPage('bulletin','Document/#'+encodeURIComponent(docId));
+  openPage('bulletin','Document/index.html#'+encodeURIComponent(docId));
 }else if(location.hash&&PAGES[location.hash.slice(1)]){
   var startKey=location.hash.slice(1);
   try{history.replaceState(null,'',location.pathname);}catch(e){}
@@ -241,7 +239,7 @@ checkUpdates();
 })();
 
 // Service worker：離線快取＋有新版自動套用
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   var hadController=!!navigator.serviceWorker.controller;
   var reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){

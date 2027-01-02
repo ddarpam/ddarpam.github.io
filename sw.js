@@ -1,8 +1,12 @@
-// 彰化機務段 PWA service worker (test v19-20270101)
-// 策略：網頁與資料 network-first（有網路永遠最新，沒網路用快取）
+// 彰化機務段 PWA service worker
+// 策略：頁面與 Supabase 公開 API network-first（有網路永遠最新，沒網路用上次存的）
 //       圖片/PDF/字型 stale-while-revalidate
-const VERSION = 'v19-20270101';
+// 審核頁的登入請求與帶登入 token 的請求一律不快取（待審核內容不留在裝置上）
+const VERSION = 'v20-20270102';
 const CACHE = 'changji-' + VERSION;
+const SUPABASE_ORIGIN = 'https://tcudiakzlcgewjedbsxg.supabase.co';
+// 公開金鑰只用來分辨「公開讀取」與「登入者請求」，不是秘密
+const PUBLISHABLE_KEY = 'sb_publishable_KrQyF_OgRw3pS3LxsEiRKA_hWiE_ip4';
 const CORE = [
   './',
   './index.html',
@@ -11,13 +15,12 @@ const CORE = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './Calendar/202612.html',
-  './Calendar/202701.html',
+  './Calendar/',
+  './Calendar/index.html',
   './projection.html',
   './train.html',
   './Document/',
   './Document/index.html',
-  './Document/data.json',
   './Files/' + encodeURIComponent('工作班表_1151129.pdf'),
   './Files/' + encodeURIComponent('工作班表_1151229.pdf'),
   './Pic/202612-01-1226.jpg',
@@ -37,22 +40,63 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => k.startsWith('changji-') && k !== CACHE)
+            .map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-function isPageOrData(url) {
+function isPage(url) {
   return url.pathname.endsWith('/') ||
     url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('.json') ||
     url.pathname.endsWith('.webmanifest');
+}
+
+function networkFirst(req, fallbackUrl) {
+  return fetch(req, { cache: 'no-cache' }).then((res) => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE).then((cache) => cache.put(req, copy));
+    }
+    return res;
+  }).catch(async () => {
+    const cache = await caches.open(CACHE);
+    return (await cache.match(req, { ignoreSearch: true })) ||
+           (fallbackUrl ? await cache.match(fallbackUrl) : undefined) ||
+           Response.error();
+  });
 }
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Supabase：公開讀取（anon）network-first 並快取，離線用上次資料；
+  // 登入（/auth/）與帶登入 token 的請求不攔截、不快取
+  if (url.origin === SUPABASE_ORIGIN) {
+    const auth = req.headers.get('Authorization') || '';
+    const isPublicRead = url.pathname.startsWith('/rest/v1/') &&
+      (auth === '' || auth === 'Bearer ' + PUBLISHABLE_KEY);
+    if (isPublicRead) {
+      // API 快取要分查詢字串，不能 ignoreSearch
+      event.respondWith(
+        fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        }).catch(async () => {
+          const cache = await caches.open(CACHE);
+          return (await cache.match(req)) || Response.error();
+        })
+      );
+    }
+    return;
+  }
 
   // Google Fonts：快取字型，離線時字體不跑掉
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
@@ -69,24 +113,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 其他跨站請求（Drive 附件、LINE、表單、鐵路信箱、請假系統）不攔截
+  // 其他跨站請求（Drive 附件/照片、LINE、表單、鐵路信箱、請假系統）不攔截
   if (url.origin !== self.location.origin) return;
 
-  if (isPageOrData(url)) {
-    // network-first：有網路拿最新並更新快取，沒網路用快取
-    event.respondWith(
-      fetch(req, { cache: 'no-cache' }).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(async () => {
-        const cache = await caches.open(CACHE);
-        return (await cache.match(req, { ignoreSearch: true })) ||
-               (await cache.match('./index.html'));
-      })
-    );
+  if (isPage(url)) {
+    event.respondWith(networkFirst(req, './index.html'));
     return;
   }
 

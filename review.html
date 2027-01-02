@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
+<title>公文審核</title><meta name="theme-color" content="#0d47a1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#e9eff1; --surface:#ffffff; --surface2:#f2f6f7; --ink:#14272e; --muted:#5b7078;
+--line:#d3dee2; --teal:#0f4c5c; --teal-ink:#ffffff; --teal-soft:#dcebee;
+--amber:#f6bf26; --focus:#0f7d99; --shadow:0 10px 28px rgba(15,55,68,.10);
+--danger:#b42318;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0d1518; --surface:#162227; --surface2:#1b2a30; --ink:#e9f2f4; --muted:#9db4bb;
+--line:#2b3f46; --teal:#2b8aa6; --teal-ink:#ffffff; --teal-soft:#17333d;
+--amber:#f6bf26; --focus:#4fc3dc; --shadow:0 10px 28px rgba(0,0,0,.35);
+--danger:#f97066;
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+header.top{margin:6px 0 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+header.top h1{margin:0;font-size:clamp(28px,5.4vw,40px);font-weight:900}
+header.top p{margin:6px 0 0;color:var(--muted);font-size:16.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.login{padding:20px 18px}
+.login label{display:block;font-weight:700;margin:0 0 6px}
+.login input{width:100%;padding:14px 16px;margin-bottom:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:17px}
+.login input:focus{outline:2px solid var(--focus);border-color:var(--focus)}
+.btn{display:inline-block;padding:12px 20px;border:0;border-radius:14px;background:var(--teal);color:var(--teal-ink);font-family:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.btn:hover{background:var(--focus)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.note{color:var(--muted);font-size:14.5px;margin-top:14px}
+.err{color:var(--danger);font-weight:700;margin-top:12px;display:none}
+h2.sec{margin:26px 0 12px;font-size:22px;font-weight:900}
+.item{padding:16px;margin-bottom:12px}
+.item-head{display:flex;gap:12px;align-items:flex-start}
+.item-head input[type=checkbox]{width:24px;height:24px;flex:none;margin-top:3px;accent-color:var(--teal)}
+.item h3{margin:0;font-size:20px;font-weight:900}
+.meta{color:var(--muted);font-size:14.5px;margin-top:4px}
+.tag{display:inline-block;background:var(--teal-soft);color:var(--teal);border-radius:8px;padding:1px 8px;font-size:13.5px;font-weight:700;margin-right:6px}
+.summary{margin-top:10px;font-size:16px;white-space:pre-wrap}
+.item img.photo{width:100%;border-radius:12px;margin-top:14px;border:1px solid var(--line)}
+.dl{display:inline-block;margin-top:14px;color:var(--teal);font-weight:900}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:16.5px}
+#logout-btn{display:none}
+footer{margin-top:22px;color:var(--muted);font-size:14px;text-align:center}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div><h1>公文審核</h1><p>測試版</p></div>
+<button class="btn ghost" id="logout-btn" type="button">登出</button></header>
+
+<div class="card login" id="login-box">
+  <form id="login-form">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">密碼</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="btn" id="login-btn" type="submit">登入</button>
+    <div class="err" id="login-err"></div>
+  </form>
+  <p class="note">測試版：需先在 Supabase 跑 06_review_auth.sql、建立 Auth 帳號，才能登入並真的核准／退回。</p>
+</div>
+
+<div id="app" style="display:none"></div>
+<footer>文章與檔案保存半年</footer>
+</div>
+<script>
+var SB_URL='https://tcudiakzlcgewjedbsxg.supabase.co';
+var SB_KEY='sb_publishable_KrQyF_OgRw3pS3LxsEiRKA_hWiE_ip4';
+var TOKEN_KEY='changji-review-token';
+var token=null;
+try{token=sessionStorage.getItem(TOKEN_KEY);}catch(e){}
+var articles=[];
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function authHeaders(){
+  return {apikey:SB_KEY,Authorization:'Bearer '+(token||SB_KEY),'Content-Type':'application/json'};
+}
+function showLogin(msg){
+  token=null;
+  try{sessionStorage.removeItem(TOKEN_KEY);}catch(e){}
+  document.getElementById('login-box').style.display='';
+  document.getElementById('app').style.display='none';
+  document.getElementById('logout-btn').style.display='none';
+  var err=document.getElementById('login-err');
+  if(msg){err.textContent=msg;err.style.display='block';}
+  else{err.style.display='none';}
+}
+function showApp(){
+  document.getElementById('login-box').style.display='none';
+  document.getElementById('app').style.display='';
+  document.getElementById('logout-btn').style.display='inline-block';
+}
+
+document.getElementById('login-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var btn=document.getElementById('login-btn');
+  btn.disabled=true;
+  fetch(SB_URL+'/auth/v1/token?grant_type=password',{
+    method:'POST',
+    headers:{apikey:SB_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({
+      email:document.getElementById('email').value.trim(),
+      password:document.getElementById('password').value
+    })
+  }).then(function(r){
+    return r.json().then(function(d){return {ok:r.ok,d:d};});
+  }).then(function(res){
+    btn.disabled=false;
+    if(!res.ok||!res.d.access_token){
+      showLogin('登入失敗，請確認 email 與密碼（帳號需先在 Supabase Auth 建立）。');
+      return;
+    }
+    token=res.d.access_token;
+    try{sessionStorage.setItem(TOKEN_KEY,token);}catch(e){}
+    document.getElementById('password').value='';
+    loadArticles();
+  }).catch(function(){
+    btn.disabled=false;
+    showLogin('登入失敗，請確認網路後再試。');
+  });
+});
+
+document.getElementById('logout-btn').addEventListener('click',function(){
+  var t=token;
+  showLogin();
+  if(t){
+    fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}).catch(function(){});
+  }
+});
+
+function loadArticles(){
+  fetch(SB_URL+'/rest/v1/bulletin_articles?select=id,title,type,date,brief,summary,photo,download,status,updated_at&order=date.desc,id.desc',{
+    headers:authHeaders()
+  }).then(function(r){
+    if(r.status===401||r.status===403){showLogin('登入已過期，請重新登入。');return null;}
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }).then(function(rows){
+    if(!rows)return;
+    articles=rows;
+    showApp();
+    render();
+  }).catch(function(){
+    showApp();
+    document.getElementById('app').innerHTML='<div class="card empty">讀取失敗，請確認已跑 06_review_auth.sql 後重新整理。</div>';
+  });
+}
+
+var SECTIONS=[
+  {status:'pending',title:'待審核'},
+  {status:'published',title:'已上架'},
+  {status:'rejected',title:'已退回'}
+];
+
+function render(){
+  var html='';
+  SECTIONS.forEach(function(sec){
+    var list=articles.filter(function(a){return a.status===sec.status;});
+    html+='<h2 class="sec">'+sec.title+'（'+list.length+'）</h2>';
+    if(!list.length){html+='<div class="card empty">目前沒有</div>';return;}
+    html+='<div class="actions">'
+      +'<button class="btn" type="button" data-act="published" data-from="'+sec.status+'">核准勾選</button>'
+      +'<button class="btn danger" type="button" data-act="rejected" data-from="'+sec.status+'">退回勾選</button>'
+      +'</div>';
+    html+=list.map(function(a){
+      var h='<div class="card item"><div class="item-head">'
+        +'<input type="checkbox" data-id="'+esc(a.id)+'" data-status="'+esc(a.status)+'" aria-label="勾選">'
+        +'<div><h3>'+esc(a.title)+'</h3>'
+        +'<div class="meta"><span class="tag">'+esc(a.type||'檔案')+'</span>'+esc(a.date||'')+'</div></div></div>'
+        +'<div class="summary">'+esc(a.summary||a.brief||'')+'</div>';
+      if(a.photo){h+='<img class="photo" src="'+esc(a.photo)+'" alt="">';}
+      if(a.download){h+='<a class="dl" href="'+esc(a.download)+'">下載檔案</a>';}
+      return h+'</div>';
+    }).join('');
+  });
+  var app=document.getElementById('app');
+  app.innerHTML=html;
+  app.querySelectorAll('[data-act]').forEach(function(b){
+    b.addEventListener('click',function(){
+      setStatus(b.getAttribute('data-from'),b.getAttribute('data-act'),b);
+    });
+  });
+}
+
+function setStatus(fromStatus,toStatus,btn){
+  var boxes=document.querySelectorAll('input[type=checkbox][data-status="'+fromStatus+'"]:checked');
+  var ids=Array.prototype.map.call(boxes,function(x){return x.getAttribute('data-id');});
+  if(!ids.length){alert('請先勾選文章');return;}
+  if(fromStatus===toStatus){alert('勾選的文章已經是這個狀態');return;}
+  btn.disabled=true;
+  var now=new Date().toISOString();
+  var jobs=ids.map(function(id){
+    return fetch(SB_URL+'/rest/v1/bulletin_articles?id=eq.'+encodeURIComponent(id),{
+      method:'PATCH',
+      headers:Object.assign(authHeaders(),{Prefer:'return=representation'}),
+      body:JSON.stringify({status:toStatus,updated_at:now})
+    }).then(function(r){
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    }).then(function(rows){
+      // RLS 擋下時回 200 但 0 筆，算失敗
+      if(!rows||!rows.length)throw new Error('no-row');
+    });
+  });
+  Promise.all(jobs).then(function(){
+    loadArticles();
+  }).catch(function(){
+    btn.disabled=false;
+    alert('更新失敗：請確認已跑 06_review_auth.sql，且登入帳號有審核權限。');
+    loadArticles();
+  });
+}
+
+if(token){loadArticles();}else{showLogin();}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(function(){});}
+</script>
+</body></html>
