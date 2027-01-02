@@ -2,7 +2,7 @@
 // 策略：頁面與 Supabase 公開 API network-first（有網路永遠最新，沒網路用上次存的）
 //       圖片/PDF/字型 stale-while-revalidate
 // 審核頁的登入請求與帶登入 token 的請求一律不快取（待審核內容不留在裝置上）
-const VERSION = 'v21-20270102';
+const VERSION = 'v22-20270102';
 const CACHE = 'changji-' + VERSION;
 const SUPABASE_ORIGIN = 'https://tcudiakzlcgewjedbsxg.supabase.co';
 // 公開金鑰只用來分辨「公開讀取」與「登入者請求」，不是秘密

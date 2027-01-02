@@ -298,6 +298,43 @@ header.top h1{font-size:clamp(24px,6.8vw,28px)}
 body{background:#fff}
 .card{box-shadow:none}
 }
+
+/* 個人修正 */
+.cell.corrected{outline:2px solid #e67e22;outline-offset:-2px;position:relative}
+.corr-badge{display:block;font-size:11px;font-weight:700;color:#c25e00}
+.correction-card{padding:16px 18px;box-sizing:border-box}
+.correction-card h3{margin:0 0 10px}
+.correction-card[hidden]{display:none}
+#corr-toggle{width:100%;min-height:48px;padding:11px 20px;border-radius:12px;cursor:pointer;font-family:inherit;background:var(--surface);color:#c25e00;border:2px solid #e67e22;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px}
+#corr-toggle[hidden]{display:none}
+#corr-toggle[aria-expanded="true"]{background:#e67e22;color:#fff}
+#corr-toggle .corr-chev{transition:transform .25s}
+#corr-toggle[aria-expanded="true"] .corr-chev{transform:rotate(180deg)}
+@keyframes corr-slide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.correction-card.corr-open{animation:corr-slide .25s ease}
+@media (min-width:821px){
+.main .detail{grid-column:2;grid-row:1/span 3}
+#corr-toggle{grid-column:1}
+.correction-card{grid-column:1}
+}
+@media (max-width:560px){.correction-card{padding:14px 16px}}
+.corr-grid{display:grid;gap:10px}
+.corr-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.corr-row label{font-weight:700}
+.corr-row input[type=text],.corr-row input[type=email]{flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px;font-size:16px}
+.corr-quick{display:flex;gap:6px;flex-wrap:wrap}
+.corr-quick button{padding:6px 10px;border:1px solid var(--line,#ccc);border-radius:999px;background:var(--surface,#fff);cursor:pointer;font-size:14px}
+.corr-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.corr-actions button{padding:10px 18px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px;white-space:nowrap}
+#corr-save{background:#1f7a3d;color:#fff}
+#corr-restore{background:#eee;color:#333}
+#corr-download-day{margin-right:auto;min-height:56px;padding:13px 22px;border:0;border-radius:14px;background:var(--teal);color:var(--teal-ink);font-size:18.5px;font-weight:900;display:inline-flex;align-items:center;gap:9px}
+#corr-download-day[hidden]{display:none}
+#corr-download-day svg{flex:none}
+@media (max-width:560px){.corr-actions{gap:6px}.corr-actions button{padding:10px 9px;font-size:13px}}
+.corr-actions button[disabled]{opacity:.5;cursor:not-allowed}
+#corr-msg{margin:0;font-weight:600}
+.corr-orig{color:var(--muted,#666)}
 </style>
 </head>
 <body>
@@ -358,6 +395,33 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 <div class="grid" id="grid"></div>
 </section>
 
+
+<button type="button" id="corr-toggle" aria-expanded="false" aria-controls="correction-card" hidden>工作班修正<svg class="corr-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+<section class="card correction-card" id="correction-card" aria-label="個人修正" hidden>
+<h3 id="corr-title">工作班修正</h3>
+<div class="corr-grid">
+<p class="corr-orig" id="corr-orig"></p>
+<div class="corr-row">
+<label for="corr-value">改成</label>
+<input type="text" id="corr-value" placeholder="輸入班號，例如 571；空白表示當天無班" autocomplete="off">
+</div>
+<div class="corr-quick" id="corr-quick" role="group" aria-label="常用選項"></div>
+<div class="corr-row">
+<label for="corr-note">說明</label>
+<input type="text" id="corr-note" placeholder="選填，例如：臨時改派／排班表寫的是 571" autocomplete="off">
+</div>
+<div class="corr-row">
+<label for="corr-email">Email</label>
+<input type="email" id="corr-email" placeholder="選填，確認後回覆通知" autocomplete="email">
+</div>
+<div class="corr-actions">
+<button type="button" id="corr-download-day" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>下載當日ICS</button>
+<button type="button" id="corr-restore" hidden>還原正式資料</button>
+<button type="button" id="corr-save">送出修正</button>
+</div>
+<p id="corr-msg" aria-live="polite"></p>
+</div>
+</section>
 <aside class="card detail" id="detail" aria-label="當日車次明細" aria-live="polite"></aside>
 </div>
 
@@ -737,6 +801,71 @@ function startApp(DATA, G_PHOTO, MONTH_ROW){
 var YEAR = MONTH_ROW.year, MONTH = MONTH_ROW.mon, DAYS = MONTH_ROW.days;
 var WEEK = ["日","一","二","三","四","五","六"];
 
+/* ===== 個人修正=====
+   修正存 localStorage，key = 月份+代號+日期；套進 emp.days，
+   格子/明細/ICS 自動一致。正式資料保留在 emp._origDays 可還原。
+   送出時 POST roster_corrections，管理者確認後改正式資料。 */
+var CORR_PREFIX = "workshift-correction-v1-";
+var CORR_QUICK = ["", "例假", "休", "—", "公", "照顧", "陪產", "補休", "病", "喪", "放",
+  "日", "日9:00", "日2 11:00", "日替", "北調動", "南調動", "夜", "迴送", "乙1", "乙2"];
+function corrStorageKey(month, code, day){ return CORR_PREFIX + month + "-" + code + "-" + day; }
+function corrNormalize(v){
+  v = String(v == null ? "" : v).trim().toUpperCase();
+  if (v === "空白" || v === "無") return "";
+  if (v === "休假") return "休";
+  if (v === "公假") return "公";
+  if (v === "照顧假") return "照顧";
+  if (v === "陪產假") return "陪產";
+  if (v === "病假") return "病";
+  if (v === "喪假") return "喪";
+  if (v === "放假") return "放";
+  return v;
+}
+function corrValidate(v){
+  v = corrNormalize(v);
+  if (v === "") return { ok: true, value: v };
+  if (CORR_QUICK.indexOf(v) !== -1) return { ok: true, value: v };
+  if (/^[0-9]{3}(AV|V)?$/.test(v)) return { ok: true, value: v };        /* 571、584AV、513V */
+  if (/^5[A-Z][0-9]{1,2}$/.test(v)) return { ok: true, value: v };       /* 5R2、5Y15 */
+  if (/^5[A-Z][0-9][A-Z]$/.test(v)) return { ok: true, value: v };       /* 5D1Q */
+  return { ok: false, value: v };
+}
+function corrGet(month, code, day){
+  try { return localStorage.getItem(corrStorageKey(month, code, day)); } catch (e) { return null; }
+}
+function corrSet(month, code, day, value){
+  try {
+    if (value === null) localStorage.removeItem(corrStorageKey(month, code, day));
+    else localStorage.setItem(corrStorageKey(month, code, day), value);
+  } catch (e) {}
+}
+function corrApply(emp){
+  if (!emp._origDays) emp._origDays = emp.days.slice();
+  emp.days = emp._origDays.slice();
+  emp._corrCount = 0;
+  for (var d = 1; d <= emp.days.length; d++){
+    var v = corrGet(MONTH_KEY, emp.code, d);
+    if (v !== null && v !== emp._origDays[d - 1]){ emp.days[d - 1] = v; emp._corrCount++; }
+  }
+}
+function corrIsCorrected(emp, day){
+  var v = corrGet(MONTH_KEY, emp.code, day);
+  return v !== null && emp._origDays && v !== emp._origDays[day - 1];
+}
+function corrPayload(emp, day, oldValue, newValue, note, email){
+  return { month: MONTH_KEY, code: emp.code, name: emp.name, day: day,
+           old_value: oldValue, new_value: newValue,
+           note: note || null, email: email || null };
+}
+function corrPost(payload){
+  return fetch(SUPABASE_URL + "/rest/v1/roster_corrections", {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY,
+               "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(payload)
+  }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); });
+}
+
 /* ---------- duty definitions + weekday variants ---------- */
 var DUTIES = {};
 DATA.duties.forEach(function(d){ DUTIES[d.duty] = d;});
@@ -1106,7 +1235,7 @@ window.Workshift = { DATA: DATA, buildEvents: buildEvents, eventsForDay: eventsF
 /* ---------- UI ---------- */
 if (typeof document!== "undefined"){
 var employees = DATA.employees;
-employees.forEach(function(e){ e._events = buildEvents(e).length; });
+employees.forEach(function(e){ corrApply(e); e._events = buildEvents(e).length; });
 var selected = null; /* 預設不顯示任何一位的資料，查詢後才顯示 */
 var selectedDay = null;
 var groupFilter = "";
@@ -1238,6 +1367,7 @@ $("p-stats").innerHTML =
 (paternityLeaveDays? '<span class="stat">陪產假 <b>' + paternityLeaveDays + "</b> 天</span>": "") +
 (sickLeaveDays? '<span class="stat">病假 <b>' + sickLeaveDays + "</b> 天</span>": "") +
 '<span class="stat">行事曆事件 <b>' + events.length + "</b> 個</span>" +
+(emp._corrCount? '<span class="stat">個人修正 <b>' + emp._corrCount + "</b> 天</span>": "") +
 dutyTableButtons(MONTH_ROW.duty_table_label) +
 (G_PHOTO[emp.name]? '<a class="stat stat-photo" href="' + G_PHOTO[emp.name] + '" target="_blank" rel="noopener">排班照片</a>': "");
 $("download-label").textContent = dlEvents.length
@@ -1338,13 +1468,16 @@ if (cell === "541½V") sub += "（541AV 已取消）";
 }
 if (dow === 0 || dow === 6) cls += " we";
 if (day === todayDay) cls += " today";
+var corrected = corrIsCorrected(emp, day);
+if (corrected) cls += " corrected";
 html += '<button type="button" class="' + cls + '" data-day="' + day + '"' +
 ' aria-pressed="' + (day === selectedDay? "true": "false") + '"' +
 ' aria-label="' + MONTH + '月' + day + "日 週" + WEEK[dow] + " " + esc(code) + " " +
 esc(sub.replace(/\n/g, " ")) + '">' +
 '<span class="d">' + day + (day === todayDay? " · 今天": "") + "</span>" +
 '<span class="code">' + esc(code) + "</span>" +
-'<span class="sub">' + esc(sub) + "</span></button>";
+'<span class="sub">' + esc(sub) + "</span>" +
+(corrected? '<span class="corr-badge">已修正</span>': "") + "</button>";
 }
 $("grid").innerHTML = html;
 }
@@ -1453,8 +1586,110 @@ duty2.legs.length + " 段" +
 '<ul class="legs">' + duty2.legs.map(function(l){ return legHTML(l, day);}).join("") + "</ul>";
 }
 $("detail").innerHTML = head + body;
+if (typeof syncCorrectionPanel === "function") syncCorrectionPanel();
 }
 
+
+
+/* ---------- 個人修正面板 ---------- */
+var corrPanelOpen = false;
+function syncCorrectionPanel(){
+  var card = $("correction-card"), toggle = $("corr-toggle");
+  if (!selected){ card.hidden = true; toggle.hidden = true; return; }
+  var emp = selected, day = selectedDay || 1;
+  var orig = emp._origDays[day - 1], cur = emp.days[day - 1];
+  toggle.hidden = false;
+  toggle.setAttribute("aria-expanded", corrPanelOpen ? "true" : "false");
+  card.hidden = !corrPanelOpen;
+  card.classList.toggle("corr-open", corrPanelOpen);
+  var key = emp.code + "-" + day;
+  if (syncCorrectionPanel._key !== key){
+    syncCorrectionPanel._key = key;
+    $("corr-note").value = ""; $("corr-msg").textContent = "";
+  }
+  $("corr-title").textContent = "修正 " + MONTH + "/" + day + " 的工作班";
+  $("corr-orig").textContent = "正式資料：" + (orig || "（空白）") +
+    (corrIsCorrected(emp, day) ? "；目前個人修正為：" + (cur || "（空白）") : "");
+  if (document.activeElement !== $("corr-value")) $("corr-value").value = cur;
+  $("corr-restore").hidden = !corrIsCorrected(emp, day);
+  $("corr-download-day").hidden = !corrIsCorrected(emp, day);
+}
+$("corr-toggle").addEventListener("click", function(){
+  corrPanelOpen = !corrPanelOpen;
+  syncCorrectionPanel();
+});
+$("corr-quick").innerHTML = CORR_QUICK.map(function(v){
+  return '<button type="button" data-v="' + esc(v) + '">' + (v || "空白") + "</button>";
+}).join("");
+$("corr-quick").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-v]"); if (!b) return;
+  $("corr-value").value = b.getAttribute("data-v");
+});
+function corrRerender(){
+  selected._events = buildEvents(selected).length;
+  renderPerson(); renderGrid(); renderDetail(); syncCorrectionPanel();
+}
+$("corr-save").addEventListener("click", function(){
+  if (!selected) return;
+  var emp = selected, day = selectedDay || 1;
+  var orig = emp._origDays[day - 1];
+  var chk = corrValidate($("corr-value").value);
+  var note = $("corr-note").value.trim(), email = $("corr-email").value.trim();
+  var msg = $("corr-msg");
+  if (!chk.ok){ msg.textContent = "這個寫法看不懂，請輸入班號（例如 571、584AV）或點常用選項。"; return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    msg.textContent = "Email 格式看起來不正確，請確認，或清空不填也可以。"; return;
+  }
+  if (chk.value === orig && !corrIsCorrected(emp, day)){
+    msg.textContent = "跟正式資料一樣，不用修正。"; return;
+  }
+  var btn = this; btn.disabled = true;
+  corrSet(MONTH_KEY, emp.code, day, chk.value === orig ? null : chk.value);
+  corrApply(emp); corrRerender();
+  corrPost(corrPayload(emp, day, orig, chk.value, note, email)).then(function(){
+    msg.textContent = "已修正並送出，管理者確認後會更新正式資料。下載 ICS 已套用修正。";
+  }, function(err){
+    msg.textContent = "修正已存在這台裝置，下載 ICS 可用；但送出通知失敗（" + err.message +
+      "），請另外用錯誤回報告知管理者。";
+  }).then(function(){ btn.disabled = false; });
+});
+$("corr-download-day").addEventListener("click", function(){
+  if (!selected) return;
+  var emp = selected, day = selectedDay || 1;
+  var msg = $("corr-msg");
+  /* 輸入框還有未送出的修改：先送出修正（通知管理者）再下載，
+     避免下載到未套用、或繞過修正通知。 */
+  var chk = corrValidate($("corr-value").value);
+  if (!chk.ok || chk.value !== emp.days[day - 1]){
+    msg.textContent = "輸入框的修改還沒送出，請先按「送出修正」，再下載當日 ICS。";
+    return;
+  }
+  var events = eventsForDay(emp, day);
+  if (!events.length){
+    msg.textContent = MONTH + "/" + day + " 當天沒有可下載的事件（空白／休息／未定義班不生成事件）。";
+    return;
+  }
+  var url = URL.createObjectURL(new Blob([buildICS(emp, day)],
+    { type: "text/calendar;charset=utf-8" }));
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = emp.name + "_" + MONTH + "月" + day + "日工作班" +
+    (corrIsCorrected(emp, day) ? "（修正）" : "") + ".ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  msg.textContent = "已下載 " + MONTH + "/" + day + " 當日 ICS（" + events.length + " 個事件）" +
+    (corrIsCorrected(emp, day) ? "，已套用個人修正。" : "，為正式資料（當天無個人修正）。");
+});
+$("corr-restore").addEventListener("click", function(){
+  if (!selected) return;
+  var emp = selected, day = selectedDay || 1;
+  var orig = emp._origDays[day - 1], cur = emp.days[day - 1];
+  corrSet(MONTH_KEY, emp.code, day, null);
+  corrApply(emp); corrRerender();
+  $("corr-msg").textContent = "已還原正式資料。";
+  corrPost(corrPayload(emp, day, cur, orig, "還原個人修正", $("corr-email").value.trim()))
+    .catch(function(){});
+});
 
 /* ---------- 錯誤回報（mailto 寄到 Muse Mail） ---------- */
 $("report-toggle").addEventListener("click", function(){
