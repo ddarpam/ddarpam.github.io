@@ -451,7 +451,7 @@ placeholder="請輸入姓名或員工代號" aria-describedby="results-meta">
 /* ===== Supabase 設定（公開金鑰，anon 只讀）===== */
 var SUPABASE_URL = "https://tcudiakzlcgewjedbsxg.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_KrQyF_OgRw3pS3LxsEiRKA_hWiE_ip4";
-var PHOTO_BASE = "../";
+var PHOTO_BASE = "https://tcudiakzlcgewjedbsxg.supabase.co/storage/v1/object/public/files/";
 var MONTH_KEY = "";
 var CACHE_PREFIX = "workshift-supabase-cache-v1-";
 
@@ -489,7 +489,7 @@ function dutyTableButtons(label){
     t = t.trim();
     var m = /(\d+)$/.exec(t);
     if (!m) return "";
-    return '<a class="stat stat-photo" href="' + PHOTO_BASE + "Files/工作班表_" + m[1] +
+    return '<a class="stat stat-photo" href="' + PHOTO_BASE + "Files/duty-table-" + m[1] +
       '.pdf" target="_blank" rel="noopener">' + escHtml(t) + "</a>";
   }).join("");
 }

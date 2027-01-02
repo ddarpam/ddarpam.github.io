@@ -2,7 +2,7 @@
 // 策略：頁面與 Supabase 公開 API network-first（有網路永遠最新，沒網路用上次存的）
 //       圖片/PDF/字型 stale-while-revalidate
 // 審核頁的登入請求與帶登入 token 的請求一律不快取（待審核內容不留在裝置上）
-const VERSION = 'v20-20270102';
+const VERSION = 'v21-20270102';
 const CACHE = 'changji-' + VERSION;
 const SUPABASE_ORIGIN = 'https://tcudiakzlcgewjedbsxg.supabase.co';
 // 公開金鑰只用來分辨「公開讀取」與「登入者請求」，不是秘密
@@ -21,12 +21,12 @@ const CORE = [
   './train.html',
   './Document/',
   './Document/index.html',
-  './Files/' + encodeURIComponent('工作班表_1151129.pdf'),
-  './Files/' + encodeURIComponent('工作班表_1151229.pdf'),
-  './Pic/202612-01-1226.jpg',
-  './Pic/202612-02-1229.jpg',
-  './Pic/202701-01-0101.jpg',
-  './Pic/202701-02-0101.jpg'
+  'https://tcudiakzlcgewjedbsxg.supabase.co/storage/v1/object/public/files/Files/duty-table-1151129.pdf',
+  'https://tcudiakzlcgewjedbsxg.supabase.co/storage/v1/object/public/files/Files/duty-table-1151229.pdf',
+  'https://tcudiakzlcgewjedbsxg.supabase.co/storage/v1/object/public/files/Pic/202612-01-1226.jpg',
+  'https://tcudiakzlcgewjedbsxg.supabase.co/storage/v1/object/public/files/Pic/202612-02-1229.jpg',
+  'https://tcudiakzlcgewjedbsxg.supabase.co/storage/v1/object/public/files/Pic/202701-01-0101.jpg',
+  'https://tcudiakzlcgewjedbsxg.supabase.co/storage/v1/object/public/files/Pic/202701-02-0101.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -80,6 +80,19 @@ self.addEventListener('fetch', (event) => {
     const auth = req.headers.get('Authorization') || '';
     const isPublicRead = url.pathname.startsWith('/rest/v1/') &&
       (auth === '' || auth === 'Bearer ' + PUBLISHABLE_KEY);
+    if (url.pathname.startsWith('/storage/v1/object/public/')) {
+      event.respondWith(
+        caches.open(CACHE).then(async (cache) => {
+          const hit = await cache.match(req, { ignoreSearch: true });
+          const net = fetch(req).then((res) => {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
+          }).catch(() => hit);
+          return hit || net;
+        })
+      );
+      return;
+    }
     if (isPublicRead) {
       // API 快取要分查詢字串，不能 ignoreSearch
       event.respondWith(
